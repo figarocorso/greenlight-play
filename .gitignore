@@ -1,0 +1,15 @@
+# Notas internas del proyecto (TO-DO, decisiones de diseño y usabilidad)
+notes/
+
+# Dependencias y builds
+node_modules/
+dist/
+build/
+.cache/
+
+# Entorno y sistema
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log
