@@ -1,5 +1,6 @@
 # Notas internas del proyecto (TO-DO, decisiones de diseño y usabilidad)
 notes/
+AGENTS.md
 
 # Dependencias y builds
 node_modules/
