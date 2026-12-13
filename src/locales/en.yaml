@@ -1,0 +1,211 @@
+app:
+  name: GreenLight Play
+  tagline: Enthusiastic consent, made clear and playful.
+  privacy_headline: "No cookies. No servers. We store nothing."
+  privacy_sub: "Everything stays only on your phone and in your link. Close the tab and it's gone."
+  footer_line: "Made to play smart · 0% tracking, 100% yours"
+
+nav:
+  menu: Menu
+  play: Create card
+  education: Education
+  how_to: How it works
+  debrief: We scored!
+  donate: Tip €1
+
+start:
+  badge: "Yes means Yes · SSC · Gender-neutral"
+  title: "Your green light, your rules."
+  subtitle: "No cookies, no servers: we store absolutely nothing."
+  chat_3: "Yes means Yes. And any Yes can be revoked instantly, zero explanations."
+  chat_4: "Build your card in 1 minute, ready to share… and go enjoy!"
+  cta: "Start my card"
+
+toy_options:
+  toys_dildos:
+    title: "Toys / dildos / vibrators"
+    desc: "Unlocks toy options across relevant body zones."
+  toys_ropes:
+    title: "Light ropes or restraints"
+    desc: "Adds practical safety tips (safety shears & flashlight)."
+  toys_blindfold:
+    title: "Blindfold / sensory play"
+    desc: "Sensory play with clear verbal check-ins."
+
+zones:
+  mouth: Mouth & lips
+  face: Face
+  neck: Neck
+  chest_nipples: Chest & nipples
+  back_butt: Back & butt
+  hands: Hands & fingers
+  clitoris: Clitoris
+  vagina: Vagina
+  penis: Penis
+  testicles: Testicles
+  anus: Anus
+  feet: Feet
+
+special_actors:
+  saliva: Saliva
+  climax_fluids: Climax fluids
+  toys: Toys
+  light_bites: Gentle biting
+  light_pressure: Light pressure
+  spanking: Light spanking
+
+give_tools:
+  hands: "My hands & fingers"
+  saliva: "My saliva"
+  climax_fluids: "My climax fluids"
+  light_bites: "Gentle biting"
+  spanking: "Light spanking"
+  toys: "Toys / vibrators"
+
+flow:
+  step_0_kicker: "Step 1 · Your signature"
+  step_0_title: "How should your card sign off?"
+  step_0_sub: "Drop a nickname or go full incognito with an emoji. Honestly, a koala speaks volumes."
+  nickname_placeholder: "Optional nickname (e.g. Alex)"
+  emoji_pick_label: "Or pick your emoji"
+  step_toys_kicker: "Step 2 · Toys & props"
+  step_toys_title: "Include toys or accessories?"
+  step_toys_sub: "Totally optional. Bring out ropes or a blindfold and I'll sneak in the safety pro-tips."
+  step_1a_kicker: "Step 3 · YOUR BODY"
+  step_1a_title: "Which parts of YOUR body are in play?"
+  step_1a_sub: "Tap the parts of your body joining the party. Anything untouched stays off the menu."
+  step_1b_kicker: "Step 4 · OTHER BODIES"
+  step_1b_title: "Which parts of other people's bodies do you want to play with?"
+  step_1b_sub: "So I don't bore you with irrelevant questions and we get straight to the good stuff."
+  select_all: "All"
+  clear_all: "None"
+  step_2a_badge: "RECEIVE · ON MY BODY"
+  step_2a_title: "On MY {zone}, I consent to..."
+  step_2a_sub: "Tap only what gets a real 'heck yes!'. No 'maybe later' allowed around here."
+  step_2b_badge: "GIVE · WITH MY TOOLS"
+  step_2b_title: "Where do you want to use: {tool}?"
+  step_2b_sub: "Pick where you'd love to put this to work. My lips are sealed until you share your card."
+  protection_toggle: "Protection / barrier"
+  protection_badge: "protected"
+  protection_default_hint: "On by default for penetration (you can toggle it)."
+  step_stopword_kicker: "Stop word"
+  step_stopword_title: "Red stops everything instantly"
+  step_stopword_sub: "No 'Yellow' or grey areas: say 'Red' and everything stops on a dime, zero explanations. Add a bonus secret word if you fancy."
+  stopword_default: "Red"
+  stopword_mandatory_badge: "mandatory · always active"
+  stopword_custom_label: "Optional custom stop word (in addition to Red)"
+  stopword_custom_placeholder: "e.g. Pineapple, Pause, Stop..."
+  step_care_kicker: "SSC Care & boundaries"
+  btn_next: "Continue"
+  btn_back: "Back"
+  btn_undo: "Undo"
+  btn_skip_zone: "Skip"
+  btn_yes: "Yes"
+  btn_no: "No"
+  empty_zones_hint: "Pick any zones or jump straight to Care."
+
+care_rules:
+  care_no_marks:
+    text: "Avoid visible skin marks (hickeys, scratches)"
+    yes: "No marks"
+    no: "I don't mind"
+  care_privacy_cameras:
+    text: "Full privacy: no photos or videos"
+    yes: "No photos or videos"
+    no: "Open / talk first"
+  care_checkins:
+    text: "Do quick verbal check-ins during play"
+    yes: "Yes, please"
+    no: "Not needed"
+  care_lube:
+    text: "Keep lube handy"
+    yes: "Keep handy"
+    no: "Not needed"
+  care_avoid_fluids:
+    text: "Avoid direct contact with fluids (use barrier or towel)"
+    yes: "Yes, avoid"
+    no: "I don't mind"
+  care_aftercare:
+    text: "Spend time on aftercare afterwards (cuddles, water, chat)"
+    yes: "Yes, important"
+    no: "Not needed"
+
+safety_tips:
+  tip_ropes_safety: "Ropes: always keep blunt-tip safety shears and a flashlight nearby, and check regularly for numbness or tingling."
+  tip_neck_safety: "Neck: avoid pressing the windpipe (center) or arteries; keep pressure very light and agree on a tap-out signal (2 taps)."
+  tip_anal_lube: "Anal play: use plenty of lube (water-based with latex/silicone), go slow, and never switch anal-to-vaginal without washing or changing barrier."
+  tip_impact_safety: "Spanking / impact: aim only for fleshy areas and avoid lower back, kidneys, and spine."
+  tip_sensory: "Blindfold: use gentle verbal or touch cues before changing intensity; without sight, voice builds trust."
+  tip_toys_hygiene: "Toys: wash before and after with warm water and mild soap (or use a condom when sharing)."
+
+card:
+  title: "GreenLight Card"
+  subtitle: "What I say YES to"
+  stopword_label: "Stop word"
+  section_toys: "Toys & accessories"
+  section_receive: "On MY body (Receive)"
+  section_give: "With others (Give)"
+  section_care: "My SSC care & boundaries"
+  section_tips: "SSC safety tips for these picks"
+  empty_state: "You haven't marked any Yes yet. Feel free to edit your answers."
+  clause_0: "Clause 0 · Every Yes on this card can be revoked instantly, at any second, with zero explanation needed."
+  footer_debrief: "Had a great time? Visit GreenLight Play for a healthy post-date check-in."
+  btn_share_png: "Share image"
+  btn_download_png: "Download PNG"
+  btn_copy_link: "Copy link (#v1)"
+  copied: "Link copied!"
+  btn_edit: "Edit answers"
+  btn_new: "Start fresh"
+
+education:
+  title: "Healthy consent education"
+  subtitle: "No lectures, no legal jargon — just practical tools to connect better and play with confidence."
+  ssc_title: "SSC: Safe, Sane, and Consensual"
+  ssc_body: "A simple compass for any healthy encounter: everything is explicitly wanted (Consensual), reasonable care is taken for body and emotions (Safe), and everyone is in a clear state of mind to choose (Sane)."
+  fries_title: "FRIES & Yes means Yes"
+  fries_items:
+    - "Freely given: zero pressure, guilt, or rush."
+    - "Reversible: any Yes can become a No at any second, even mid-way."
+    - "Informed: you know what's included and what care rules apply."
+    - "Enthusiastic: that's why there's no 'Maybe' button here. If it's a doubt, it's a No."
+    - "Specific: saying Yes to one zone or practice doesn't mean Yes to any other."
+  timeline_title: "Communication in 3 moments"
+  before_title: "1. Before (Set the stage & break the ice)"
+  before_desc: "Talking over dinner or before meeting removes guesswork and turns consent into part of the fun."
+  during_title: "2. During (Check-ins & Red)"
+  during_desc: "A quick 'feeling good?' or 'softer?' keeps you in sync. Saying 'Red' (or your custom stop word) stops everything immediately — zero drama."
+  after_title: "3. After (Aftercare & healthy debrief)"
+  after_desc: "Water, cuddles, a blanket, or chatting about what felt best. Closing well builds trust for next time."
+
+how_to:
+  title: "How GreenLight Play works"
+  subtitle: "Verifiable zero-server privacy and tips to get the most out of it."
+  privacy_title: "We store literally nothing"
+  privacy_body: "GreenLight Play is 100% static (no backend, no database, no tracking cookies, no accounts). Your answers are compressed directly into the #fragment of your URL — a part of the link browsers never even send to any server."
+  links_title: "Pro tip: save multiple preset links"
+  links_steps:
+    - "Fill out your card calmly before your date."
+    - "Tap 'Copy link (#v1)' and send it to your own WhatsApp chat, Telegram, or notes."
+    - "Keep several presets ready (e.g. 'Chill date', 'Playful mood') and reopen or export them as a PNG anytime."
+    - "During your date, show or share your GreenLight image to break the ice. Works great for pairs or groups."
+
+debrief:
+  title: "We scored!"
+  subtitle: "A playful post-date check-in for healthy aftercare and feedback."
+  q1_label: "What did you enjoy the most?"
+  q1_placeholder: "e.g. The vibe, the warm-up massage..."
+  q2_label: "Anything to tweak or try next time?"
+  q2_placeholder: "e.g. Go slower with..., try music..."
+  q3_label: "How are you feeling afterwards?"
+  q3_options: ["Amazing", "Ready for round two", "Could use some extra care", "Let's chat calmly"]
+  btn_copy_debrief: "Copy message for WhatsApp"
+  copied: "Message copied!"
+  donate_kicker: "Did it help make a great night?"
+  donate_title: "If you already spent on dinner or plans, tip us €1"
+  donate_body: "GreenLight Play is free, open source, and ad-free. A tiny tip helps keep the project alive."
+  donate_cta: "Tip €{amount} via PayPal"
+
+donate_modal:
+  title: "Support GreenLight Play"
+  body: "100% free, open source, no ads, and zero data collection. If it helped you break the ice or enjoy with more peace of mind, consider a tiny tip."
+  close: "Close"

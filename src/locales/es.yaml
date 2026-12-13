@@ -1,0 +1,211 @@
+app:
+  name: GreenLight Play
+  tagline: Consentimiento entusiasta, claro y sin rollos.
+  privacy_headline: "Sin cookies. Sin servidores. No guardamos nada."
+  privacy_sub: "Todo vive solo en tu móvil y en tu enlace. Cierra la pestaña y desaparece."
+  footer_line: "Hecho para disfrutar con cabeza · 0% tracking, 100% tuyo"
+
+nav:
+  menu: Menú
+  play: Crear tarjeta
+  education: Educación
+  how_to: Cómo usar
+  debrief: Hemos triunfado
+  donate: Invitar a 1€
+
+start:
+  badge: "Solo Sí es Sí · CSS / SSC · Sin género"
+  title: "Tu luz verde, a tu manera."
+  subtitle: "Sin cookies ni servidores: aquí no guardamos absolutamente nada."
+  chat_3: "Solo Sí es Sí. Y cualquier Sí se puede retirar al instante, sin dar explicaciones."
+  chat_4: "Crea tu tarjeta en 1 minuto, lista para compartir… ¡y a disfrutar!"
+  cta: "Empezar mi tarjeta"
+
+toy_options:
+  toys_dildos:
+    title: "Juguetes / dildos / vibradores"
+    desc: "Habilita opciones de juguetes en las zonas del cuerpo."
+  toys_ropes:
+    title: "Cuerdas o ataduras suaves"
+    desc: "Añade consejos de seguridad (tijeras y linterna)."
+  toys_blindfold:
+    title: "Antifaz / ojos vendados"
+    desc: "Juego sensorial con aviso verbal."
+
+zones:
+  mouth: Boca y labios
+  face: Cara
+  neck: Cuello
+  chest_nipples: Pechos y pezones
+  back_butt: Espalda y glúteos
+  hands: Manos y dedos
+  clitoris: Clítoris
+  vagina: Vagina
+  penis: Pene
+  testicles: Testículos
+  anus: Ano
+  feet: Pies
+
+special_actors:
+  saliva: Saliva
+  climax_fluids: Fluidos del clímax
+  toys: Juguetes
+  light_bites: Mordiscos suaves
+  light_pressure: Presión suave
+  spanking: Azotes suaves
+
+give_tools:
+  hands: "Mis manos y dedos"
+  saliva: "Mi saliva"
+  climax_fluids: "Mis fluidos del clímax"
+  light_bites: "Mordiscos suaves"
+  spanking: "Azotes suaves"
+  toys: "Juguetes / vibradores"
+
+flow:
+  step_0_kicker: "Paso 1 · Tu firma"
+  step_0_title: "¿Cómo quieres aparecer?"
+  step_0_sub: "Pon tu apodo o entra en modo incógnito con un emoji. Tranquilidad: un koala dice mucho de ti."
+  nickname_placeholder: "Tu apodo opcional (ej. Alex)"
+  emoji_pick_label: "O elige tu emoji"
+  step_toys_kicker: "Paso 2 · Accesorios"
+  step_toys_title: "¿Incluimos juguetes o accesorios?"
+  step_toys_sub: "Totalmente opcional. Si sacas cuerdas o antifaz, prometo chivarte sus trucos de seguridad."
+  step_1a_kicker: "Paso 3 · TU CUERPO"
+  step_1a_title: "¿Qué zonas de TU cuerpo entran en juego?"
+  step_1a_sub: "Toca las zonas de tu cuerpo que se apuntan al plan. Lo que no marques, ni se menciona."
+  step_1b_kicker: "Paso 4 · OTRAS PERSONAS"
+  step_1b_title: "¿Con qué zonas de otras personas quieres jugar?"
+  step_1b_sub: "Así no te mareo con preguntas que no pintan nada y vamos directos al grano."
+  select_all: "Todas"
+  clear_all: "Ninguna"
+  step_2a_badge: "RECIBIR · EN MI CUERPO"
+  step_2a_title: "En MI {zone}, acepto..."
+  step_2a_sub: "Marca solo lo que te saque un «¡sí, por favor!». Aquí no existen los «bueno, ya veremos»."
+  step_2b_badge: "DAR · CON MIS HERRAMIENTAS"
+  step_2b_title: "¿Dónde quieres usar: {tool}?"
+  step_2b_sub: "Elige dónde te apetece poner esto en marcha. Prometo guardar el secreto hasta que enseñes tu tarjeta."
+  protection_toggle: "Protección / barrera"
+  protection_badge: "con protección"
+  protection_default_hint: "Activado por defecto en penetración (puedes cambiarlo)."
+  step_stopword_kicker: "Palabra de parada"
+  step_stopword_title: "Rojo para todo al instante"
+  step_stopword_sub: "Sin «Amarillo» ni medias tintas: dices «Rojo» y se frena al segundo, sin dar explicaciones. Si quieres, añádele una palabra secreta extra."
+  stopword_default: "Rojo"
+  stopword_mandatory_badge: "obligatorio · siempre activo"
+  stopword_custom_label: "Palabra alternativa opcional (además de Rojo)"
+  stopword_custom_placeholder: "Ej. Piña, Pausa, Stop..."
+  step_care_kicker: "Cuidados y límites CSS"
+  btn_next: "Continuar"
+  btn_back: "Atrás"
+  btn_undo: "Deshacer"
+  btn_skip_zone: "Saltar"
+  btn_yes: "Sí"
+  btn_no: "No"
+  empty_zones_hint: "Puedes elegir zonas o saltar directo a Cuidados."
+
+care_rules:
+  care_no_marks:
+    text: "Evitar marcas visibles en la piel (chupetones, arañazos)"
+    yes: "Sin marcas"
+    no: "Me da igual"
+  care_privacy_cameras:
+    text: "Privacidad total: sin fotos ni vídeos"
+    yes: "Sin fotos ni vídeos"
+    no: "Hablarlo / me da igual"
+  care_checkins:
+    text: "Hacer pequeños check-ins verbales durante el encuentro"
+    yes: "Sí, me gusta"
+    no: "No hace falta"
+  care_lube:
+    text: "Tener lubricante a mano"
+    yes: "Tener cerca"
+    no: "No hace falta"
+  care_avoid_fluids:
+    text: "Evitar contacto directo con fluidos (usar barrera o toalla)"
+    yes: "Sí, evitar"
+    no: "Me da igual"
+  care_aftercare:
+    text: "Dedicar un rato de aftercare al terminar (abrazos, agua, charla)"
+    yes: "Sí, importante"
+    no: "No hace falta"
+
+safety_tips:
+  tip_ropes_safety: "Cuerdas: ten siempre a mano unas tijeras de seguridad (punta roma) y una linterna o luz rápida; revisa que no haya hormigueo."
+  tip_neck_safety: "Cuello: evita presionar la tráquea (centro) o las arterias; usa presión muy ligera y acuerda una señal táctil (2 toques)."
+  tip_anal_lube: "Juego anal: usa abundante lubricante (base agua si hay látex o silicona), ve despacio y no pases de anal a vaginal sin cambiar barrera o lavar."
+  tip_impact_safety: "Azotes / impacto: apunta siempre a zonas musculares y evita espalda baja, riñones y columna."
+  tip_sensory: "Ojos vendados: avisa suavemente con voz o tacto antes de cambiar de intensidad; sin vista, la voz da seguridad."
+  tip_toys_hygiene: "Juguetes: lávalos antes y después con agua y jabón neutro (o usa preservativo si se comparten)."
+
+card:
+  title: "Tarjeta GreenLight"
+  subtitle: "Lo que yo SÍ"
+  stopword_label: "Palabra de parada"
+  section_toys: "Accesorios y juguetes"
+  section_receive: "En MI cuerpo (Recibir)"
+  section_give: "Con otras personas (Dar)"
+  section_care: "Mis cuidados y límites CSS"
+  section_tips: "Consejos CSS para estas prácticas"
+  empty_state: "No marcaste ningún Sí todavía. Puedes editar tus respuestas."
+  clause_0: "Cláusula 0 · Cualquier Sí de esta tarjeta es revocable al instante, en cualquier segundo y sin dar explicaciones."
+  footer_debrief: "¿Triunfasteis? Vuelve a GreenLight Play para el check-in post-cita."
+  btn_share_png: "Compartir imagen"
+  btn_download_png: "Descargar PNG"
+  btn_copy_link: "Copiar enlace (#v1)"
+  copied: "¡Enlace copiado!"
+  btn_edit: "Editar respuestas"
+  btn_new: "Empezar de cero"
+
+education:
+  title: "Educación en consentimiento sano"
+  subtitle: "Sin sermones, sin rigidez legalista: herramientas prácticas para disfrutar mejor y con más confianza."
+  ssc_title: "CSS / SSC: Consensuado, Seguro y Sensato"
+  ssc_body: "Es la brújula básica de cualquier encuentro sano: todo lo que ocurre es deseado de forma explícita (Consensuado), se toman medidas razonables para cuidar cuerpo y emociones (Seguro) y se decide con la cabeza clara y en condiciones de elegir (Sensato)."
+  fries_title: "FRIES y el principio Solo Sí es Sí"
+  fries_items:
+    - "Libre (Freely given): sin presión, chantaje ni prisa."
+    - "Reversible: puedes cambiar un Sí por un No en cualquier segundo, incluso a mitad de algo."
+    - "Informado: sabes exactamente qué incluye y con qué cuidados."
+    - "Entusiasta: por eso aquí no hay botón de 'Quizás'. Si hay duda, es No."
+    - "Específico: decir Sí a una práctica o zona no implica decir Sí a ninguna otra."
+  timeline_title: "Comunicación en 3 tiempos"
+  before_title: "1. Antes (Preparar y romper el hielo)"
+  before_desc: "Hablarlo durante la cena o antes de quedar quita tensión, evita malentendidos y convierte el consentimiento en parte del juego."
+  during_title: "2. Durante (Check-ins y palabra Rojo)"
+  during_desc: "Un simple '¿vas bien?' o '¿más suave?' mantiene la conexión. Si alguien dice 'Rojo' (o la palabra acordada), se para al instante sin dramas ni explicaciones."
+  after_title: "3. Después (Aftercare y feedback sano)"
+  after_desc: "Agua, abrazos, manta o simplemente hablar de qué os gustó más. Cerrar bien el encuentro refuerza la confianza para la próxima vez."
+
+how_to:
+  title: "Cómo usar GreenLight Play"
+  subtitle: "Privacidad verificable de verdad y trucos para sacarle todo el partido."
+  privacy_title: "No guardamos absolutamente nada"
+  privacy_body: "GreenLight Play es 100% estático (sin servidor, sin base de datos, sin cookies de seguimiento ni cuentas). Tus respuestas se comprimen directamente en el #fragment de tu enlace, una parte de la URL que el navegador ni siquiera envía a ningún servidor."
+  links_title: "Superpoder: guarda tus propios enlaces por cita"
+  links_steps:
+    - "Rellena tu tarjeta tranquilamente antes de la cita."
+    - "Pulsa 'Copiar enlace (#v1)' y envíatelo a tu propio chat de WhatsApp, Telegram o notas."
+    - "Guarda varios perfiles distintos (ej. 'Primera cita', 'Plan explorador') y ábrelos o expórtalos a PNG cuando quieras."
+    - "En la cita, enseña o comparte tu imagen GreenLight para romper el hielo. Funciona igual en pareja o en grupo."
+
+debrief:
+  title: "Hemos triunfado"
+  subtitle: "Espacio post-cita para hacer un feedback sano y cuidar el después."
+  q1_label: "¿Qué fue lo que más te gustó?"
+  q1_placeholder: "Ej. La complicidad, los masajes del principio..."
+  q2_label: "¿Algo que ajustarías o probarías la próxima vez?"
+  q2_placeholder: "Ej. Ir más despacio con..., probar música..."
+  q3_label: "¿Cómo te sientes después?"
+  q3_options: ["Súper bien", "Con ganas de repetir", "Necesito un poco de mimo", "Prefiero charlarlo con calma"]
+  btn_copy_debrief: "Copiar mensaje para WhatsApp"
+  copied: "¡Mensaje copiado!"
+  donate_kicker: "¿Os sirvió para una gran noche?"
+  donate_title: "Si ya invertisteis en la cena o el plan, invítanos a 1€"
+  donate_body: "GreenLight Play es libre, sin anuncios ni trackers. Una propina simbólica ayuda a mantener el proyecto vivo."
+  donate_cta: "Invitar a {amount}€ por PayPal"
+
+donate_modal:
+  title: "Apoya GreenLight Play"
+  body: "100% libre, open source, sin anuncios y sin vender tus datos. Si te ayudó a romper el hielo o disfrutar con más calma, puedes dejar una propina simbólica."
+  close: "Cerrar"

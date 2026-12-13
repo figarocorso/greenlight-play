@@ -1,0 +1,196 @@
+version: 1
+
+donation:
+  paypal_handle: figarocorso
+  paypal_url: https://paypal.me/figarocorso/1EUR
+  suggested_amounts: [1, 2, 3]
+
+random_emojis:
+  - "🦊"
+  - "🐙"
+  - "🦄"
+  - "🐼"
+  - "🦋"
+  - "🐸"
+  - "🐝"
+  - "🦩"
+  - "🐳"
+  - "🦖"
+  - "🦉"
+  - "🐨"
+
+# Early optional toys / accessories step
+toy_options:
+  - id: toys_dildos
+    enables_zone_toys: true
+    safety_tip: tip_toys_hygiene
+  - id: toys_ropes
+    enables_zone_toys: false
+    safety_tip: tip_ropes_safety
+  - id: toys_blindfold
+    enables_zone_toys: false
+    safety_tip: tip_sensory
+
+# Special non-anatomical actors
+special_actors:
+  - id: saliva
+    kind: fluid
+  - id: climax_fluids
+    kind: fluid
+  - id: toys
+    kind: toy
+    requires_toy: toys_dildos
+    safety_tip: tip_toys_hygiene
+  - id: light_bites
+    kind: sensation
+  - id: light_pressure
+    kind: sensation
+  - id: spanking
+    kind: sensation
+    safety_tip: tip_impact_safety
+
+zones:
+  - id: mouth
+    receivable: true
+    allowed_body_actors: [mouth, hands, clitoris, vagina, penis, testicles, anus, feet, chest_nipples]
+    allowed_special_actors: [saliva, climax_fluids, light_bites]
+    protection_actors: [clitoris, vagina, penis, anus]
+    default_protected_actors: []
+    actor_safety_tips: {}
+
+  - id: face
+    receivable: true
+    allowed_body_actors: [mouth, hands]
+    allowed_special_actors: [saliva, climax_fluids]
+    protection_actors: []
+    default_protected_actors: []
+    actor_safety_tips: {}
+
+  - id: neck
+    receivable: true
+    allowed_body_actors: [mouth, hands]
+    allowed_special_actors: [light_bites, light_pressure, saliva, climax_fluids]
+    protection_actors: []
+    default_protected_actors: []
+    actor_safety_tips:
+      light_pressure: tip_neck_safety
+
+  - id: chest_nipples
+    receivable: true
+    allowed_body_actors: [mouth, hands, penis, feet]
+    allowed_special_actors: [light_bites, climax_fluids, toys]
+    protection_actors: []
+    default_protected_actors: []
+    actor_safety_tips: {}
+
+  - id: back_butt
+    receivable: true
+    allowed_body_actors: [mouth, hands, feet]
+    allowed_special_actors: [spanking, climax_fluids, toys]
+    protection_actors: []
+    default_protected_actors: []
+    actor_safety_tips:
+      spanking: tip_impact_safety
+
+  - id: hands
+    receivable: false
+    allowed_body_actors: []
+    allowed_special_actors: []
+    protection_actors: []
+    default_protected_actors: []
+    actor_safety_tips: {}
+
+  - id: clitoris
+    receivable: true
+    allowed_body_actors: [hands, mouth, clitoris, penis, feet]
+    allowed_special_actors: [saliva, climax_fluids, spanking, toys]
+    protection_actors: [mouth]
+    default_protected_actors: []
+    actor_safety_tips: {}
+
+  - id: vagina
+    receivable: true
+    allowed_body_actors: [hands, mouth, penis]
+    allowed_special_actors: [climax_fluids, spanking, toys]
+    protection_actors: [penis, mouth, toys]
+    default_protected_actors: [penis]
+    actor_safety_tips: {}
+
+  - id: penis
+    receivable: true
+    allowed_body_actors: [hands, mouth, clitoris, vagina, penis, anus, feet, chest_nipples]
+    allowed_special_actors: [saliva, toys]
+    protection_actors: [mouth, vagina, anus]
+    default_protected_actors: [vagina, anus]
+    actor_safety_tips:
+      anus: tip_anal_lube
+
+  - id: testicles
+    receivable: true
+    allowed_body_actors: [hands, mouth, feet]
+    allowed_special_actors: [saliva, climax_fluids, light_bites, spanking]
+    protection_actors: []
+    default_protected_actors: []
+    actor_safety_tips: {}
+
+  - id: anus
+    receivable: true
+    allowed_body_actors: [hands, mouth, penis]
+    allowed_special_actors: [saliva, climax_fluids, toys]
+    protection_actors: [penis, mouth, toys]
+    default_protected_actors: [penis]
+    actor_safety_tips:
+      hands: tip_anal_lube
+      penis: tip_anal_lube
+      toys: tip_anal_lube
+
+  - id: feet
+    receivable: true
+    allowed_body_actors: [hands, mouth, clitoris, vagina, penis, testicles]
+    allowed_special_actors: [climax_fluids, spanking]
+    protection_actors: []
+    default_protected_actors: []
+    actor_safety_tips: {}
+
+# Step 2.2 (Give): Active tools/actions to use on other people's selected zones
+give_tools:
+  - id: hands
+    requires_my_zone: hands
+    allowed_targets: [mouth, face, neck, chest_nipples, back_butt, clitoris, vagina, penis, testicles, anus, feet]
+    target_safety_tips:
+      anus: tip_anal_lube
+  - id: saliva
+    allowed_targets: [mouth, face, neck, chest_nipples, clitoris, vagina, penis, testicles, anus, feet]
+    target_safety_tips: {}
+  - id: climax_fluids
+    allowed_targets: [mouth, face, neck, chest_nipples, back_butt, clitoris, vagina, testicles, anus, feet]
+    target_safety_tips: {}
+  - id: light_bites
+    allowed_targets: [mouth, neck, chest_nipples, back_butt, testicles]
+    target_safety_tips: {}
+  - id: spanking
+    safety_tip: tip_impact_safety
+    allowed_targets: [back_butt, chest_nipples, clitoris, vagina, testicles, feet]
+    target_safety_tips: {}
+  - id: toys
+    requires_toy: toys_dildos
+    safety_tip: tip_toys_hygiene
+    allowed_targets: [chest_nipples, back_butt, clitoris, vagina, penis, anus]
+    target_safety_tips:
+      anus: tip_anal_lube
+
+care_rules:
+  - id: care_no_marks
+  - id: care_privacy_cameras
+  - id: care_checkins
+  - id: care_lube
+  - id: care_avoid_fluids
+  - id: care_aftercare
+
+safety_tips:
+  - tip_ropes_safety
+  - tip_neck_safety
+  - tip_anal_lube
+  - tip_impact_safety
+  - tip_sensory
+  - tip_toys_hygiene
