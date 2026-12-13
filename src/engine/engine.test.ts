@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildCardSummary } from "./cardSummary";
 import { decodeCardFromHash, encodeCardToHash } from "./codec";
 import { getLocale } from "./i18n";
 import {
@@ -269,5 +270,32 @@ describe("#v1 URL fragment codec", () => {
     expect(decodeCardFromHash("")).toBeNull();
     expect(decodeCardFromHash("#v2.invalid")).toBeNull();
     expect(decodeCardFromHash("#v1.not-valid-base64!!!")).toBeNull();
+  });
+});
+
+describe("Shared CardSummary view-model (UI & PNG parity)", () => {
+  it("normalizes receive, give, limits, restraints, care, and safety tips consistently", () => {
+    const state = createInitialCardState();
+    state.nickname = "Alex";
+    state.customStopWord = "Piña";
+    state.myZones = ["mouth", "penis"];
+    state.theirZones = ["vagina", "neck"];
+    state.receive = {
+      penis: { actors: ["vagina"], protectedActors: ["vagina"] },
+    };
+    state.giveTools = { hands: ["neck"] };
+    state.limits.restraints.hands_arms = true;
+    state.care = ["care_aftercare"];
+
+    const summary = buildCardSummary(state, "es");
+    expect(summary.identity).toBe("Alex");
+    expect(summary.stopWord).toBe("Rojo / Piña");
+    expect(summary.receiveGroups).toHaveLength(1);
+    expect(summary.receiveGroups[0].actors[0].isProtected).toBe(true);
+    expect(summary.giveGroups).toHaveLength(1);
+    expect(summary.limitBadges.some((b) => b.kind === "protection")).toBe(true);
+    expect(summary.limitBadges.some((b) => b.kind === "restraints")).toBe(true);
+    expect(summary.limitBadges.some((b) => b.kind === "media_no")).toBe(true);
+    expect(summary.tips.some((tip) => tip.id === "tip_ropes_safety")).toBe(true);
   });
 });

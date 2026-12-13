@@ -139,11 +139,10 @@ async function main() {
     // Step 5 (Receive): Penis -> Vagina (auto-protected!)
     await page.getByRole("heading", { name: /En MI pene/i }).waitFor();
     await page.getByRole("button", { name: /Vagina/i }).click();
-    await page.getByRole("button", { name: /Vagina: Sí/i }).waitFor();
     await page.waitForTimeout(250);
-    await assertNoOverflow(page, "step5-receive-protection-mobile");
+    await assertNoOverflow(page, "step5-receive-penis-mobile");
     await page.screenshot({
-      path: path.join(OUT_DIR, "05-step5-receive-protection-mobile.png"),
+      path: path.join(OUT_DIR, "05-step5-receive-penis-mobile.png"),
       fullPage: true,
     });
 

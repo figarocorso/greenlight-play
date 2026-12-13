@@ -1,12 +1,6 @@
+import { buildCardSummary } from "./cardSummary";
 import { getLocale, type Lang } from "./i18n";
-import {
-  computeActiveSafetyTips,
-  getDisplayIdentity,
-  getRelevantProtectionZones,
-  type CardState,
-  type MarkLimitKey,
-  type RestraintLimitKey,
-} from "./questionnaire";
+import type { CardState } from "./questionnaire";
 
 interface PillRowLayout {
   pills: Array<{ text: string; x: number; y: number; w: number; h: number }>;
@@ -98,80 +92,25 @@ export async function renderCardToPngBlob(
   const contentWidth = width - pad * 2;
   const innerWidth = contentWidth - innerPad * 2;
 
-  const toyPills = state.toys
-    .map((id) => t.toy_options[id]?.title ?? null)
-    .filter((x): x is string => Boolean(x));
+  const summary = buildCardSummary(state, lang);
+  const toyPills = summary.toys.map((x) => x.label);
 
-  const receiveGroups = Object.entries(state.receive)
-    .filter(([, sel]) => sel.actors.length > 0)
-    .map(([zoneId, sel]) => ({
-      title: t.zones[zoneId] ?? zoneId,
-      pills: sel.actors.map((actorId) => {
-        const label = t.zones[actorId] ?? t.special_actors[actorId] ?? actorId;
-        const isProtected = sel.protectedActors.includes(actorId);
-        return isProtected ? `${label} · 🛡 ${t.flow.protection_badge}` : label;
-      }),
-    }));
+  const receiveGroups = summary.receiveGroups.map((group) => ({
+    title: group.zoneLabel,
+    pills: group.actors.map((actor) =>
+      actor.isProtected
+        ? `${actor.label} · 🛡 ${t.flow.protection_badge}`
+        : actor.label
+    ),
+  }));
 
-  const giveGroups = Object.entries(state.giveTools)
-    .filter(([, targets]) => targets.length > 0)
-    .map(([toolId, targets]) => ({
-      title: t.give_tools[toolId] ?? toolId,
-      pills: targets.map((z) => t.zones[z] ?? z),
-    }));
+  const giveGroups = summary.giveGroups.map((group) => ({
+    title: group.toolLabel,
+    pills: group.targets.map((target) => target.label),
+  }));
 
-  const protectedLimitZones = getRelevantProtectionZones(state).filter(
-    (z) => state.limits.protection[z]
-  );
-  const activeMarks = (
-    [
-      "soft_hidden",
-      "soft_visible",
-      "lasting_hidden",
-      "lasting_visible",
-    ] as MarkLimitKey[]
-  ).filter((k) => state.limits.marks[k]);
-  const activeRestraints = (
-    ["hands_arms", "legs_feet"] as RestraintLimitKey[]
-  ).filter((k) => state.limits.restraints[k]);
-
-  const limitPills: string[] = [];
-  if (protectedLimitZones.length > 0) {
-    limitPills.push(
-      `🛡️ ${t.limits.card_protection_prefix}: ${protectedLimitZones
-        .map((z) => t.zones[z] ?? z)
-        .join(", ")}`
-    );
-  }
-  if (activeMarks.length > 0) {
-    for (const k of activeMarks) limitPills.push(t.limits.marks[k]);
-  } else {
-    limitPills.push(t.limits.card_no_marks);
-  }
-  if (!state.limits.media.photos && !state.limits.media.videos) {
-    limitPills.push(t.limits.card_no_media);
-  } else {
-    if (state.limits.media.photos) limitPills.push(t.limits.media.photos);
-    if (state.limits.media.videos) limitPills.push(t.limits.media.videos);
-  }
-  if (activeRestraints.length > 0) {
-    limitPills.push(
-      `🪢 ${t.limits.card_restraints_prefix}: ${activeRestraints
-        .map((k) => t.limits.restraints[k])
-        .join(", ")}`
-    );
-  }
-
-  const carePills = [
-    ...limitPills,
-    ...state.care
-      .map((id) => t.care_rules[id]?.text ?? null)
-      .filter((x): x is string => Boolean(x)),
-  ];
-
-  const tipLines = computeActiveSafetyTips(state)
-    .map((id) => t.safety_tips[id])
-    .filter((x): x is string => Boolean(x));
+  const carePills = summary.limitBadges.map((b) => b.pngLabel);
+  const tipLines = summary.tips.map((tip) => tip.text);
 
   // Measure layout using scratch canvas
   const scratch = document.createElement("canvas");
@@ -371,7 +310,7 @@ export async function renderCardToPngBlob(
   ctx.fillStyle = "#ffffff";
   ctx.font = "800 44px Inter, system-ui, sans-serif";
   ctx.fillText(
-    `${t.card.title} · ${getDisplayIdentity(state)}`,
+    `${t.card.title} · ${summary.identity}`,
     pad + 88,
     114
   );
@@ -381,9 +320,7 @@ export async function renderCardToPngBlob(
   ctx.fillText(t.card.subtitle.toUpperCase(), pad + 88, 146);
 
   // Mandatory Stop Word banner
-  const stopWordText = state.customStopWord.trim()
-    ? `${t.flow.stopword_default} / ${state.customStopWord.trim()}`
-    : t.flow.stopword_default;
+  const stopWordText = summary.stopWord;
 
   drawRoundedRect(ctx, pad, 184, contentWidth, 58, 18);
   ctx.fillStyle = "rgba(244, 63, 94, 0.16)";

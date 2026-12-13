@@ -14,18 +14,37 @@ import {
   Video,
 } from "lucide-react";
 import { shareOrDownloadCardPng } from "../engine/cardRenderer";
+import { buildCardSummary, type CardLimitBadge } from "../engine/cardSummary";
 import { encodeCardToHash } from "../engine/codec";
 import { getLocale, type Lang } from "../engine/i18n";
-import {
-  computeActiveSafetyTips,
-  getDisplayIdentity,
-  getRelevantProtectionZones,
-  type CardState,
-  type MarkLimitKey,
-  type RestraintLimitKey,
-} from "../engine/questionnaire";
+import type { CardState } from "../engine/questionnaire";
 import { GreenLightMascot } from "./BrandLogo";
 import { ItemIcon } from "./ZoneIcons";
+
+function renderBadgeIcon(badge: CardLimitBadge) {
+  switch (badge.kind) {
+    case "protection":
+      return <Shield className="w-3.5 h-3.5 text-emerald-300" />;
+    case "mark_yes":
+      return <span className="h-2 w-2 rounded-full bg-emerald-400" />;
+    case "mark_no":
+      return <span className="h-2 w-2 rounded-full bg-rose-400" />;
+    case "media_no":
+      return <CameraOff className="w-3.5 h-3.5 text-emerald-300" />;
+    case "media_photo":
+      return <Camera className="w-3.5 h-3.5 text-emerald-300" />;
+    case "media_video":
+      return <Video className="w-3.5 h-3.5 text-emerald-300" />;
+    case "restraints":
+    case "care":
+      return (
+        <ItemIcon
+          id={badge.iconId ?? badge.key}
+          className="w-3.5 h-3.5 text-emerald-300"
+        />
+      );
+  }
+}
 
 interface GreenLightCardViewProps {
   lang: Lang;
@@ -44,35 +63,7 @@ export function GreenLightCardView({
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const tips = computeActiveSafetyTips(state);
-  const identity = getDisplayIdentity(state);
-  const stopWord = state.customStopWord.trim()
-    ? `${t.flow.stopword_default} / ${state.customStopWord.trim()}`
-    : t.flow.stopword_default;
-
-  const receiveEntries = Object.entries(state.receive).filter(
-    ([, sel]) => sel.actors.length > 0
-  );
-  const giveEntries = Object.entries(state.giveTools).filter(
-    ([, targets]) => targets.length > 0
-  );
-
-  const protectedLimitZones = getRelevantProtectionZones(state).filter(
-    (z) => state.limits.protection[z]
-  );
-  const activeMarks = (
-    [
-      "soft_hidden",
-      "soft_visible",
-      "lasting_hidden",
-      "lasting_visible",
-    ] as MarkLimitKey[]
-  ).filter((k) => state.limits.marks[k]);
-  const activeRestraints = (
-    ["hands_arms", "legs_feet"] as RestraintLimitKey[]
-  ).filter((k) => state.limits.restraints[k]);
-
-  const hasAny = true;
+  const summary = buildCardSummary(state, lang);
 
   const handleCopyLink = async () => {
     const hash = encodeCardToHash(state);
@@ -129,7 +120,7 @@ export function GreenLightCardView({
               />
               <div className="min-w-0">
                 <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                  {t.card.title} · {identity}
+                  {t.card.title} · {summary.identity}
                 </h2>
                 <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-400">
                   {t.card.subtitle}
@@ -142,80 +133,68 @@ export function GreenLightCardView({
         <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-500/15 px-4 py-2.5 text-sm font-extrabold text-rose-200">
           <span className="h-3 w-3 shrink-0 rounded-full bg-rose-500 ring-4 ring-rose-500/25" />
           <span>
-            {t.card.stopword_label}: {stopWord}
+            {t.card.stopword_label}: {summary.stopWord}
           </span>
         </div>
 
         <div className="mt-5 space-y-5">
-          {!hasAny && (
-            <p className="text-sm text-slate-400">{t.card.empty_state}</p>
-          )}
-
-          {state.toys.length > 0 && (
+          {summary.toys.length > 0 && (
             <div className="space-y-2">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
                 {t.card.section_toys}
               </h3>
               <div className="flex flex-wrap gap-2">
-                {state.toys.map((toyId) => (
+                {summary.toys.map((toy) => (
                   <span
-                    key={toyId}
+                    key={toy.id}
                     className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-200"
                   >
-                    <ItemIcon id={toyId} className="w-3.5 h-3.5" />
-                    <span>{t.toy_options[toyId]?.title ?? toyId}</span>
+                    <ItemIcon id={toy.id} className="w-3.5 h-3.5" />
+                    <span>{toy.label}</span>
                   </span>
                 ))}
               </div>
             </div>
           )}
 
-          {receiveEntries.length > 0 && (
+          {summary.receiveGroups.length > 0 && (
             <div className="space-y-2.5">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-emerald-400" />
                 {t.card.section_receive}
               </h3>
               <div className="space-y-2.5">
-                {receiveEntries.map(([zoneId, sel]) => (
+                {summary.receiveGroups.map((group) => (
                   <div
-                    key={zoneId}
+                    key={group.zoneId}
                     className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] p-3.5"
                   >
                     <div className="font-extrabold text-sm flex items-center gap-2 text-white mb-2">
                       <ItemIcon
-                        id={zoneId}
+                        id={group.zoneId}
                         className="w-4 h-4 text-emerald-300"
                       />
-                      <span>{t.zones[zoneId]}</span>
+                      <span>{group.zoneLabel}</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {sel.actors.map((actorId) => {
-                        const label =
-                          t.zones[actorId] ??
-                          t.special_actors[actorId] ??
-                          actorId;
-                        const isProtected =
-                          sel.protectedActors.includes(actorId);
-                        return (
-                          <span
-                            key={actorId}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-slate-200"
-                          >
-                            <ItemIcon
-                              id={actorId}
-                              className="w-3.5 h-3.5 text-emerald-300"
-                            />
-                            <span>{label}</span>
-                            {isProtected && (
-                              <span className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-emerald-400/20 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-300">
-                                <Shield className="w-2.5 h-2.5" />
-                                {t.flow.protection_badge}
-                              </span>
-                            )}
-                          </span>
-                        );
-                      })}
+                      {group.actors.map((actor) => (
+                        <span
+                          key={actor.actorId}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-slate-200"
+                        >
+                          <ItemIcon
+                            id={actor.actorId}
+                            className="w-3.5 h-3.5 text-emerald-300"
+                          />
+                          <span>{actor.label}</span>
+                          {actor.isProtected && (
+                            <span className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-emerald-400/20 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-300">
+                              <Shield className="w-2.5 h-2.5" />
+                              {t.flow.protection_badge}
+                            </span>
+                          )}
+                        </span>
+                      ))}
                     </div>
                   </div>
                 ))}
@@ -223,36 +202,36 @@ export function GreenLightCardView({
             </div>
           )}
 
-          {giveEntries.length > 0 && (
+          {summary.giveGroups.length > 0 && (
             <div className="space-y-2.5">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-violet-400 flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-violet-400" />
                 {t.card.section_give}
               </h3>
               <div className="space-y-2.5">
-                {giveEntries.map(([toolId, targets]) => (
+                {summary.giveGroups.map((group) => (
                   <div
-                    key={toolId}
+                    key={group.toolId}
                     className="rounded-2xl border border-violet-400/20 bg-violet-500/[0.06] p-3.5"
                   >
                     <div className="font-extrabold text-sm flex items-center gap-2 text-white mb-2">
                       <ItemIcon
-                        id={toolId}
+                        id={group.toolId}
                         className="w-4 h-4 text-violet-300"
                       />
-                      <span>{t.give_tools[toolId] ?? toolId}</span>
+                      <span>{group.toolLabel}</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {targets.map((targetId) => (
+                      {group.targets.map((target) => (
                         <span
-                          key={targetId}
+                          key={target.zoneId}
                           className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-slate-200"
                         >
                           <ItemIcon
-                            id={targetId}
+                            id={target.zoneId}
                             className="w-3.5 h-3.5 text-violet-300"
                           />
-                          <span>{t.zones[targetId]}</span>
+                          <span>{target.label}</span>
                         </span>
                       ))}
                     </div>
@@ -267,95 +246,37 @@ export function GreenLightCardView({
               {t.card.section_care}
             </h3>
             <div className="flex flex-wrap gap-2">
-              {protectedLimitZones.length > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-200">
-                  <Shield className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>
-                    {t.limits.card_protection_prefix}:{" "}
-                    {protectedLimitZones.map((z) => t.zones[z]).join(", ")}
-                  </span>
-                </span>
-              )}
-
-              {activeMarks.length > 0 ? (
-                activeMarks.map((k) => (
-                  <span
-                    key={k}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100"
-                  >
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    <span>{t.limits.marks[k]}</span>
-                  </span>
-                ))
-              ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200">
-                  <span className="h-2 w-2 rounded-full bg-rose-400" />
-                  <span>{t.limits.card_no_marks}</span>
-                </span>
-              )}
-
-              {!state.limits.media.photos && !state.limits.media.videos ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100">
-                  <CameraOff className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>{t.limits.card_no_media}</span>
-                </span>
-              ) : (
-                <>
-                  {state.limits.media.photos && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100">
-                      <Camera className="w-3.5 h-3.5 text-emerald-300" />
-                      <span>{t.limits.media.photos}</span>
-                    </span>
-                  )}
-                  {state.limits.media.videos && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100">
-                      <Video className="w-3.5 h-3.5 text-emerald-300" />
-                      <span>{t.limits.media.videos}</span>
-                    </span>
-                  )}
-                </>
-              )}
-
-              {activeRestraints.length > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100">
-                  <ItemIcon
-                    id="toys_ropes"
-                    className="w-3.5 h-3.5 text-emerald-300"
-                  />
-                  <span>
-                    {t.limits.card_restraints_prefix}:{" "}
-                    {activeRestraints
-                      .map((k) => t.limits.restraints[k])
-                      .join(", ")}
-                  </span>
-                </span>
-              )}
-
-              {state.care.map((id) => (
+              {summary.limitBadges.map((badge) => (
                 <span
-                  key={id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100"
+                  key={badge.key}
+                  className={
+                    badge.kind === "protection"
+                      ? "inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-200"
+                      : badge.kind === "mark_no"
+                      ? "inline-flex items-center gap-1.5 rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200"
+                      : "inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100"
+                  }
                 >
-                  <ItemIcon id={id} className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>{t.care_rules[id]?.text ?? id}</span>
+                  {renderBadgeIcon(badge)}
+                  <span>{badge.label}</span>
                 </span>
               ))}
             </div>
           </div>
 
-          {tips.length > 0 && (
+          {summary.tips.length > 0 && (
             <div className="space-y-2">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-400">
                 {t.card.section_tips}
               </h3>
               <div className="space-y-2">
-                {tips.map((tipId) => (
+                {summary.tips.map((tip) => (
                   <div
-                    key={tipId}
+                    key={tip.id}
                     className="flex items-start gap-2 rounded-2xl border border-amber-400/25 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-100"
                   >
                     <Lightbulb className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
-                    <span>{t.safety_tips[tipId]}</span>
+                    <span>{tip.text}</span>
                   </div>
                 ))}
               </div>
