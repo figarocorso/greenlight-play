@@ -30,6 +30,52 @@ export interface ZoneSelection {
   protectedActors: string[];
 }
 
+export type ProtectionZoneKey = "vagina" | "anus" | "mouth";
+export type MarkLimitKey =
+  | "soft_hidden"
+  | "soft_visible"
+  | "lasting_hidden"
+  | "lasting_visible";
+export type MediaLimitKey = "photos" | "videos";
+export type RestraintLimitKey = "hands_arms" | "legs_feet";
+
+export interface LimitsState {
+  protection: Record<ProtectionZoneKey, boolean>;
+  marks: Record<MarkLimitKey, boolean>;
+  media: Record<MediaLimitKey, boolean>;
+  restraints: Record<RestraintLimitKey, boolean>;
+}
+
+export function createDefaultLimitsState(): LimitsState {
+  return {
+    protection: {
+      vagina: true,
+      anus: true,
+      mouth: false,
+    },
+    marks: {
+      soft_hidden: true,
+      soft_visible: false,
+      lasting_hidden: false,
+      lasting_visible: false,
+    },
+    media: {
+      photos: false,
+      videos: false,
+    },
+    restraints: {
+      hands_arms: false,
+      legs_feet: false,
+    },
+  };
+}
+
+export function getRelevantProtectionZones(state: CardState): ProtectionZoneKey[] {
+  const allZones = new Set([...state.myZones, ...state.theirZones]);
+  const order: ProtectionZoneKey[] = ["vagina", "anus", "mouth"];
+  return order.filter((z) => allZones.has(z));
+}
+
 export interface CardState {
   version: number;
   nickname: string;
@@ -40,6 +86,7 @@ export interface CardState {
   theirZones: string[];
   receive: Record<string, ZoneSelection>;
   giveTools: Record<string, string[]>; // toolId -> target zoneIds
+  limits: LimitsState;
   care: string[];
 }
 
@@ -59,6 +106,7 @@ export function createInitialCardState(): CardState {
     theirZones: ["mouth", "neck", "hands"],
     receive: {},
     giveTools: {},
+    limits: createDefaultLimitsState(),
     care: [],
   };
 }
@@ -159,6 +207,10 @@ export function computeActiveSafetyTips(state: CardState): string[] {
   for (const toyId of state.toys) {
     const tip = TOY_OPTION_MAP[toyId]?.safety_tip;
     if (tip) tips.add(tip);
+  }
+
+  if (state.limits.restraints.hands_arms || state.limits.restraints.legs_feet) {
+    tips.add("tip_ropes_safety");
   }
 
   for (const [zoneId, selection] of Object.entries(state.receive)) {

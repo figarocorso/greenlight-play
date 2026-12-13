@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
+  Camera,
+  CameraOff,
   Check,
   Copy,
   Download,
@@ -9,6 +11,7 @@ import {
   RotateCcw,
   Share2,
   Shield,
+  Video,
 } from "lucide-react";
 import { shareOrDownloadCardPng } from "../engine/cardRenderer";
 import { encodeCardToHash } from "../engine/codec";
@@ -16,7 +19,10 @@ import { getLocale, type Lang } from "../engine/i18n";
 import {
   computeActiveSafetyTips,
   getDisplayIdentity,
+  getRelevantProtectionZones,
   type CardState,
+  type MarkLimitKey,
+  type RestraintLimitKey,
 } from "../engine/questionnaire";
 import { GreenLightMascot } from "./BrandLogo";
 import { ItemIcon } from "./ZoneIcons";
@@ -51,11 +57,22 @@ export function GreenLightCardView({
     ([, targets]) => targets.length > 0
   );
 
-  const hasAny =
-    state.toys.length > 0 ||
-    receiveEntries.length > 0 ||
-    giveEntries.length > 0 ||
-    state.care.length > 0;
+  const protectedLimitZones = getRelevantProtectionZones(state).filter(
+    (z) => state.limits.protection[z]
+  );
+  const activeMarks = (
+    [
+      "soft_hidden",
+      "soft_visible",
+      "lasting_hidden",
+      "lasting_visible",
+    ] as MarkLimitKey[]
+  ).filter((k) => state.limits.marks[k]);
+  const activeRestraints = (
+    ["hands_arms", "legs_feet"] as RestraintLimitKey[]
+  ).filter((k) => state.limits.restraints[k]);
+
+  const hasAny = true;
 
   const handleCopyLink = async () => {
     const hash = encodeCardToHash(state);
@@ -108,7 +125,7 @@ export function GreenLightCardView({
                 mood="celebrate"
                 accent="emerald"
                 animated
-                className="w-12 h-12 shrink-0 rounded-2xl shadow-lg shadow-emerald-500/25"
+                className="w-12 h-12 shrink-0 drop-shadow-[0_6px_16px_rgba(16,185,129,0.3)]"
               />
               <div className="min-w-0">
                 <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
@@ -245,24 +262,86 @@ export function GreenLightCardView({
             </div>
           )}
 
-          {state.care.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-                {t.card.section_care}
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {state.care.map((id) => (
+          <div className="space-y-2">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+              {t.card.section_care}
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {protectedLimitZones.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-200">
+                  <Shield className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>
+                    {t.limits.card_protection_prefix}:{" "}
+                    {protectedLimitZones.map((z) => t.zones[z]).join(", ")}
+                  </span>
+                </span>
+              )}
+
+              {activeMarks.length > 0 ? (
+                activeMarks.map((k) => (
                   <span
-                    key={id}
+                    key={k}
                     className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100"
                   >
-                    <ItemIcon id={id} className="w-3.5 h-3.5 text-emerald-300" />
-                    <span>{t.care_rules[id]?.text ?? id}</span>
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                    <span>{t.limits.marks[k]}</span>
                   </span>
-                ))}
-              </div>
+                ))
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200">
+                  <span className="h-2 w-2 rounded-full bg-rose-400" />
+                  <span>{t.limits.card_no_marks}</span>
+                </span>
+              )}
+
+              {!state.limits.media.photos && !state.limits.media.videos ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100">
+                  <CameraOff className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>{t.limits.card_no_media}</span>
+                </span>
+              ) : (
+                <>
+                  {state.limits.media.photos && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100">
+                      <Camera className="w-3.5 h-3.5 text-emerald-300" />
+                      <span>{t.limits.media.photos}</span>
+                    </span>
+                  )}
+                  {state.limits.media.videos && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100">
+                      <Video className="w-3.5 h-3.5 text-emerald-300" />
+                      <span>{t.limits.media.videos}</span>
+                    </span>
+                  )}
+                </>
+              )}
+
+              {activeRestraints.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100">
+                  <ItemIcon
+                    id="toys_ropes"
+                    className="w-3.5 h-3.5 text-emerald-300"
+                  />
+                  <span>
+                    {t.limits.card_restraints_prefix}:{" "}
+                    {activeRestraints
+                      .map((k) => t.limits.restraints[k])
+                      .join(", ")}
+                  </span>
+                </span>
+              )}
+
+              {state.care.map((id) => (
+                <span
+                  key={id}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100"
+                >
+                  <ItemIcon id={id} className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>{t.care_rules[id]?.text ?? id}</span>
+                </span>
+              ))}
             </div>
-          )}
+          </div>
 
           {tips.length > 0 && (
             <div className="space-y-2">

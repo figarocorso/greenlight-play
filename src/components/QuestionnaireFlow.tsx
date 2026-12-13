@@ -3,19 +3,25 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  Camera,
   Check,
   Shield,
   Sparkles,
-  Undo2,
+  Video,
   X,
 } from "lucide-react";
 import { getLocale, interpolate, type Lang } from "../engine/i18n";
 import {
   buildGiveToolScreens,
   buildReceiveScreens,
+  getRelevantProtectionZones,
   type CardState,
   type GiveToolScreen,
+  type MarkLimitKey,
+  type MediaLimitKey,
+  type ProtectionZoneKey,
   type ReceiveScreen,
+  type RestraintLimitKey,
   type ZoneSelection,
 } from "../engine/questionnaire";
 import { QUESTIONNAIRE } from "../engine/schema";
@@ -43,7 +49,72 @@ export type FlowPhase =
   | "receive"
   | "give_tools"
   | "stopword"
-  | "cards";
+  | "limits_protection"
+  | "limits_marks"
+  | "limits_media"
+  | "limits_restraints"
+  | "care_final";
+
+/** Binary Green / Red tile (zero check/cross icons — pure Verde/Rojo semantic state) */
+function GreenRedTile({
+  active,
+  icon,
+  label,
+  greenBadge,
+  redBadge,
+  onClick,
+}: {
+  active: boolean;
+  icon?: React.ReactNode;
+  label: string;
+  greenBadge: string;
+  redBadge: string;
+  onClick: () => void;
+}) {
+  return (
+    <motion.button
+      type="button"
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.96 }}
+      onClick={onClick}
+      className={`relative flex h-full min-h-[82px] items-center justify-between gap-3 rounded-3xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
+        active
+          ? "border-emerald-400/75 bg-gradient-to-r from-emerald-500/22 via-emerald-500/12 to-teal-500/5 text-white glow-ring-emerald"
+          : "border-rose-400/45 bg-gradient-to-r from-rose-500/16 via-rose-500/8 to-rose-500/[0.04] text-rose-100/95 shadow-md shadow-rose-950/30"
+      }`}
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        {icon && (
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-colors ${
+              active
+                ? "bg-emerald-400/20 text-emerald-300 ring-1 ring-emerald-400/40"
+                : "bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/35"
+            }`}
+          >
+            {icon}
+          </span>
+        )}
+        <span className="text-sm font-extrabold leading-snug">{label}</span>
+      </div>
+
+      <span
+        className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold transition-colors ${
+          active
+            ? "bg-emerald-400 text-slate-950"
+            : "bg-rose-500/25 text-rose-200 border border-rose-400/35"
+        }`}
+      >
+        <span
+          className={`h-2 w-2 rounded-full ${
+            active ? "bg-slate-950/75" : "bg-rose-400"
+          }`}
+        />
+        {active ? greenBadge : redBadge}
+      </span>
+    </motion.button>
+  );
+}
 
 function SelectAllBar({
   selectedCount,
@@ -157,12 +228,15 @@ export function QuestionnaireFlow({
   const [phase, setPhase] = useState<FlowPhase>(initialPhase);
   const [navDir, setNavDir] = useState<1 | -1>(1);
   const [subIdx, setSubIdx] = useState(0);
-  const [cardIdx, setCardIdx] = useState(0);
 
   const goPhase = (next: FlowPhase, dir: 1 | -1 = 1) => {
     setNavDir(dir);
     setPhase(next);
   };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [phase, subIdx]);
 
   const stepVariants = {
     enter: (dir: number) => ({
@@ -245,12 +319,25 @@ export function QuestionnaireFlow({
     [lang]
   );
 
+  const relevantProtectionZones = useMemo(
+    () => getRelevantProtectionZones(state),
+    [state]
+  );
+
   const activeChapterIdx = useMemo(() => {
     if (phase === "identity") return 0;
     if (phase === "pick_my" || phase === "pick_their") return 1;
     if (phase === "receive") return 2;
     if (phase === "give_tools") return 3;
-    if (phase === "stopword") return 4;
+    if (
+      phase === "stopword" ||
+      phase === "limits_protection" ||
+      phase === "limits_marks" ||
+      phase === "limits_media" ||
+      phase === "limits_restraints"
+    ) {
+      return 4;
+    }
     return 5;
   }, [phase]);
 
@@ -264,16 +351,110 @@ export function QuestionnaireFlow({
     if (phase === "give_tools") {
       return Math.round(((subIdx + 1) / Math.max(1, giveToolScreens.length)) * 100);
     }
-    if (phase === "stopword") return 100;
-    return Math.round(((cardIdx + 1) / Math.max(1, careCards.length)) * 100);
+    const hasProt = relevantProtectionZones.length > 0;
+    const totalLimitSteps = hasProt ? 5 : 4;
+    if (phase === "stopword") return Math.round((1 / totalLimitSteps) * 100);
+    if (phase === "limits_protection") return Math.round((2 / totalLimitSteps) * 100);
+    if (phase === "limits_marks") {
+      return Math.round(((hasProt ? 3 : 2) / totalLimitSteps) * 100);
+    }
+    if (phase === "limits_media") {
+      return Math.round(((hasProt ? 4 : 3) / totalLimitSteps) * 100);
+    }
+    if (phase === "limits_restraints") return 100;
+    return 100;
   }, [
     phase,
     subIdx,
-    cardIdx,
     receiveScreens.length,
     giveToolScreens.length,
-    careCards.length,
+    relevantProtectionZones.length,
   ]);
+
+  const jumpToChapter = (idx: number) => {
+    const dir: 1 | -1 = idx >= activeChapterIdx ? 1 : -1;
+    if (idx === 0) goPhase("identity", dir);
+    else if (idx === 1) goPhase("pick_my", dir);
+    else if (idx === 2) {
+      if (receiveScreens.length > 0) {
+        setSubIdx(0);
+        goPhase("receive", dir);
+      } else {
+        goPhase("pick_my", dir);
+      }
+    } else if (idx === 3) {
+      if (giveToolScreens.length > 0) {
+        setSubIdx(0);
+        goPhase("give_tools", dir);
+      } else {
+        goPhase("pick_their", dir);
+      }
+    } else if (idx === 4) {
+      goPhase("stopword", dir);
+    } else {
+      goPhase("care_final", dir);
+    }
+  };
+
+  const toggleProtectionZone = (zone: ProtectionZoneKey) => {
+    onChange({
+      ...state,
+      limits: {
+        ...state.limits,
+        protection: {
+          ...state.limits.protection,
+          [zone]: !state.limits.protection[zone],
+        },
+      },
+    });
+  };
+
+  const toggleMarkLimit = (key: MarkLimitKey) => {
+    onChange({
+      ...state,
+      limits: {
+        ...state.limits,
+        marks: {
+          ...state.limits.marks,
+          [key]: !state.limits.marks[key],
+        },
+      },
+    });
+  };
+
+  const toggleMediaLimit = (key: MediaLimitKey) => {
+    onChange({
+      ...state,
+      limits: {
+        ...state.limits,
+        media: {
+          ...state.limits.media,
+          [key]: !state.limits.media[key],
+        },
+      },
+    });
+  };
+
+  const toggleRestraintLimit = (key: RestraintLimitKey) => {
+    onChange({
+      ...state,
+      limits: {
+        ...state.limits,
+        restraints: {
+          ...state.limits.restraints,
+          [key]: !state.limits.restraints[key],
+        },
+      },
+    });
+  };
+
+  const toggleCareRule = (id: string) => {
+    const exists = state.care.includes(id);
+    const nextCare = exists
+      ? state.care.filter((x) => x !== id)
+      : [...state.care, id];
+    onChange({ ...state, care: nextCare });
+  };
 
   const toggleInList = (
     field: "myZones" | "theirZones" | "toys",
@@ -393,44 +574,6 @@ export function QuestionnaireFlow({
       goPhase("stopword", 1);
     }
   };
-
-  const answerCareCard = (yes: boolean) => {
-    const card = careCards[cardIdx];
-    const nextCare = yes
-      ? Array.from(new Set([...state.care, card.id]))
-      : state.care.filter((x) => x !== card.id);
-    onChange({ ...state, care: nextCare });
-
-    if (cardIdx + 1 < careCards.length) {
-      setNavDir(1);
-      setCardIdx(cardIdx + 1);
-    } else {
-      onComplete();
-    }
-  };
-
-  const undoCareCard = () => {
-    setNavDir(-1);
-    if (cardIdx > 0) setCardIdx(cardIdx - 1);
-    else goPhase("stopword", -1);
-  };
-
-  // Keyboard shortcuts on rapid Care cards (ArrowRight / Y = Yes, ArrowLeft / N = No)
-  useEffect(() => {
-    if (phase !== "cards") return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key === "ArrowRight" || e.key.toLowerCase() === "s" || e.key.toLowerCase() === "y") {
-        e.preventDefault();
-        answerCareCard(true);
-      } else if (e.key === "ArrowLeft" || e.key.toLowerCase() === "n") {
-        e.preventDefault();
-        answerCareCard(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  });
 
   const renderVisualZoneGrid = (
     field: "myZones" | "theirZones",
@@ -702,7 +845,9 @@ export function QuestionnaireFlow({
   const renderGiveToolScreen = (screen: GiveToolScreen) => {
     const selectedTargets = state.giveTools[screen.toolId] ?? [];
     const toolLabel = t.give_tools[screen.toolId] ?? screen.toolId;
-    const title = interpolate(t.flow.step_2b_title, { tool: toolLabel });
+    const title =
+      t.give_tool_prompts[screen.toolId] ??
+      interpolate(t.flow.step_2b_title, { tool: toolLabel.toLowerCase() });
 
     return (
       <motion.div
@@ -822,13 +967,6 @@ export function QuestionnaireFlow({
     );
   };
 
-  const cardAccentGlow =
-    phase === "pick_their" || phase === "give_tools"
-      ? "from-violet-400 via-fuchsia-400 to-emerald-400"
-      : phase === "stopword"
-      ? "from-rose-500 via-rose-400 to-amber-400"
-      : "from-emerald-400 via-teal-300 to-violet-400";
-
   const titleParts = t.start.title.split(", ");
   const titleLead = titleParts[0];
   const titleAccent = titleParts.slice(1).join(", ");
@@ -838,18 +976,13 @@ export function QuestionnaireFlow({
       {phase === "intro" ? (
         <motion.div
           key="intro-card"
-          initial={{ opacity: 0, y: 28, scale: 0.92 }}
+          initial={{ opacity: 0, y: 24, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, x: -72, scale: 0.95 }}
           transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto w-full max-w-xl"
+          className="mx-auto w-full max-w-lg"
         >
-          <div className="glass-card overflow-hidden rounded-3xl p-6 sm:p-8 space-y-6">
-            <div
-              aria-hidden="true"
-              className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 via-teal-300 to-fuchsia-400 opacity-85"
-            />
-
+          <div className="space-y-7 py-2 sm:py-4">
             {/* 4-message choreographed chat entering clearly in turn from left & right */}
             <div className="space-y-3.5">
               {/* 1. Left: Luz Verde — Headline */}
@@ -869,7 +1002,7 @@ export function QuestionnaireFlow({
                     mood="happy"
                     accent="emerald"
                     animated
-                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-xl shadow-emerald-500/20"
+                    className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_6px_16px_rgba(16,185,129,0.28)]"
                   />
                 </div>
 
@@ -917,7 +1050,7 @@ export function QuestionnaireFlow({
                   <PlayBuddyMascot
                     mood="cheeky"
                     animated
-                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl shadow-lg shadow-fuchsia-950/40"
+                    className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_6px_14px_rgba(88,28,135,0.45)]"
                   />
                 </div>
               </motion.div>
@@ -939,7 +1072,7 @@ export function QuestionnaireFlow({
                     mood="care"
                     accent="emerald"
                     animated
-                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl shadow-lg shadow-emerald-500/15"
+                    className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_6px_14px_rgba(16,185,129,0.22)]"
                   />
                 </div>
 
@@ -976,7 +1109,7 @@ export function QuestionnaireFlow({
                   <PlayBuddyMascot
                     mood="tease"
                     animated
-                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl shadow-lg shadow-fuchsia-950/40"
+                    className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_6px_14px_rgba(88,28,135,0.45)]"
                   />
                 </div>
               </motion.div>
@@ -996,7 +1129,7 @@ export function QuestionnaireFlow({
               whileHover={{ scale: 1.02, y: -1 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => goPhase("identity", 1)}
-              className="btn-sheen w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 px-8 py-4 text-base sm:text-lg font-black text-slate-950 shadow-xl shadow-emerald-500/30 hover:brightness-105 transition cursor-pointer"
+              className="btn-sheen w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 px-8 py-4 text-base sm:text-lg font-black text-slate-950 shadow-xl shadow-emerald-500/30 hover:brightness-105 transition-[filter] cursor-pointer"
             >
               <span>{t.start.cta}</span>
               <ArrowRight className="w-5 h-5" />
@@ -1006,19 +1139,13 @@ export function QuestionnaireFlow({
       ) : (
         <motion.div
           key="flow-card"
-          initial={{ opacity: 0, x: 72, scale: 0.95 }}
+          initial={{ opacity: 0, x: 72, scale: 0.96 }}
           animate={{ opacity: 1, x: 0, scale: 1 }}
-          exit={{ opacity: 0, x: -72, scale: 0.95 }}
+          exit={{ opacity: 0, x: -72, scale: 0.96 }}
           transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto w-full max-w-xl"
         >
-          <div className="glass-card overflow-hidden rounded-3xl p-5 sm:p-8">
-            {/* Dynamic top accent stripe */}
-            <div
-              aria-hidden="true"
-              className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${cardAccentGlow} opacity-85`}
-            />
-
+          <div className="py-1 sm:py-2">
             {/* Aligned 6-segment chapter progress bar */}
             <div className="mb-6 grid grid-cols-6 gap-1.5 sm:gap-2">
               {chapters.map((chapter, idx) => {
@@ -1029,21 +1156,31 @@ export function QuestionnaireFlow({
                   : isActive
                   ? activeChapterFillPct
                   : 0;
+                const isDev = import.meta.env.DEV;
+                const chapterTextColors = [
+                  "text-indigo-300",
+                  "text-teal-300",
+                  "text-emerald-300",
+                  "text-violet-300",
+                  "text-amber-300",
+                  "text-cyan-300",
+                ];
+                const segmentBarGradients = [
+                  "bg-gradient-to-r from-indigo-400 to-teal-400",
+                  "bg-gradient-to-r from-teal-400 to-emerald-400",
+                  "bg-gradient-to-r from-emerald-400 to-violet-400",
+                  "bg-gradient-to-r from-violet-400 to-amber-400",
+                  "bg-gradient-to-r from-amber-400 to-cyan-400",
+                  "bg-gradient-to-r from-cyan-400 to-emerald-400",
+                ];
                 const activeTextColor =
-                  phase === "pick_their" || phase === "give_tools"
-                    ? "text-violet-300"
-                    : phase === "stopword"
-                    ? "text-rose-300"
-                    : "text-emerald-300";
+                  chapterTextColors[idx] ?? "text-emerald-300";
                 const segmentBarColor =
-                  idx === 3
-                    ? "bg-gradient-to-r from-violet-400 to-fuchsia-400"
-                    : idx === 4
-                    ? "bg-gradient-to-r from-rose-500 to-rose-400"
-                    : "bg-gradient-to-r from-emerald-400 to-teal-300";
+                  segmentBarGradients[idx] ??
+                  "bg-gradient-to-r from-emerald-400 to-teal-300";
 
-                return (
-                  <div key={chapter.full} className="min-w-0 space-y-1.5">
+                const inner = (
+                  <>
                     <span
                       className={`block truncate text-center text-[9.5px] sm:text-[11px] font-bold transition-colors ${
                         isActive
@@ -1067,6 +1204,22 @@ export function QuestionnaireFlow({
                         }}
                       />
                     </div>
+                  </>
+                );
+
+                return isDev ? (
+                  <button
+                    key={chapter.full}
+                    type="button"
+                    title={`[DEV] Ir a ${chapter.full}`}
+                    onClick={() => jumpToChapter(idx)}
+                    className="min-w-0 space-y-1.5 rounded-lg py-0.5 transition hover:bg-white/[0.06] cursor-pointer"
+                  >
+                    {inner}
+                  </button>
+                ) : (
+                  <div key={chapter.full} className="min-w-0 space-y-1.5">
+                    {inner}
                   </div>
                 );
               })}
@@ -1087,7 +1240,7 @@ export function QuestionnaireFlow({
               <MascotPrompt
                 mood="happy"
                 buddyMood="cheeky"
-                accent="emerald"
+                accent="indigo"
                 title={t.flow.step_0_title}
                 subtitle={t.flow.step_0_sub}
               />
@@ -1097,7 +1250,7 @@ export function QuestionnaireFlow({
               <div className="flex justify-center">
                 <motion.div
                   layout
-                  className="inline-flex items-center gap-3 rounded-3xl border border-emerald-400/35 bg-emerald-500/10 px-6 py-3.5 shadow-lg shadow-emerald-950/40"
+                  className="inline-flex items-center gap-3 rounded-3xl border border-indigo-400/35 bg-indigo-500/10 px-6 py-3.5 shadow-lg shadow-indigo-950/40"
                 >
                   <span className="text-3xl leading-none">
                     {state.fallbackEmoji}
@@ -1186,7 +1339,7 @@ export function QuestionnaireFlow({
               <MascotPrompt
                 mood="happy"
                 buddyMood="cheeky"
-                accent="emerald"
+                accent="teal"
                 title={t.flow.step_1a_title}
                 subtitle={t.flow.step_1a_sub}
               />
@@ -1230,7 +1383,7 @@ export function QuestionnaireFlow({
               <MascotPrompt
                 mood="curious"
                 buddyMood="tease"
-                accent="violet"
+                accent="teal"
                 title={t.flow.step_1b_title}
                 subtitle={t.flow.step_1b_sub}
               />
@@ -1338,10 +1491,14 @@ export function QuestionnaireFlow({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setCardIdx(0);
-                    goPhase("cards", 1);
-                  }}
+                  onClick={() =>
+                    goPhase(
+                      relevantProtectionZones.length > 0
+                        ? "limits_protection"
+                        : "limits_marks",
+                      1
+                    )
+                  }
                   className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-300 transition cursor-pointer"
                 >
                   <span>{t.flow.btn_next}</span>
@@ -1352,9 +1509,9 @@ export function QuestionnaireFlow({
             </motion.div>
           )}
 
-          {phase === "cards" && careCards[cardIdx] && (
+          {phase === "limits_protection" && (
             <motion.div
-              key={`card-${careCards[cardIdx].id}`}
+              key="limits_protection"
               custom={navDir}
               variants={stepVariants}
               initial="enter"
@@ -1363,66 +1520,372 @@ export function QuestionnaireFlow({
               transition={stepTransition}
               className="space-y-6"
             >
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-                  {t.flow.step_care_kicker} · {cardIdx + 1}/{careCards.length}
-                </p>
-                <button
-                  type="button"
-                  onClick={undoCareCard}
-                  className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
-                >
-                  <Undo2 className="w-3.5 h-3.5" />
-                  {t.flow.btn_undo}
-                </button>
-              </div>
+              <MascotPrompt
+                mood="care"
+                buddyMood="bro"
+                accent="amber"
+                title={t.flow.step_protection_title}
+                subtitle={t.flow.step_protection_sub}
+              />
 
-              <div className="flex flex-col items-center gap-4">
-                <GreenLightMascot
-                  mood="care"
-                  accent="emerald"
-                  animated
-                  className="w-16 h-16 rounded-2xl shadow-xl shadow-emerald-500/20"
-                />
-                <div className="relative w-full rounded-3xl border border-emerald-400/25 bg-emerald-500/[0.06] px-6 py-8 text-center shadow-lg">
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-2 left-1/2 -translate-x-1/2 h-3.5 w-3.5 rotate-45 border-t border-l border-emerald-400/25 bg-[#0d1c1e]"
-                  />
-                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30">
-                    <ItemIcon id={careCards[cardIdx].id} className="w-6 h-6" />
-                  </div>
-                  <p className="text-xl sm:text-2xl font-black leading-snug text-white">
-                    {careCards[cardIdx].text}
-                  </p>
+              <motion.div {...bodyEnter} className="space-y-6">
+                <div className="grid grid-cols-1 auto-rows-fr gap-3">
+                  {relevantProtectionZones.map((zoneKey) => (
+                    <GreenRedTile
+                      key={zoneKey}
+                      active={state.limits.protection[zoneKey]}
+                      icon={<ItemIcon id={zoneKey} className="w-5 h-5" />}
+                      label={t.zones[zoneKey]}
+                      greenBadge={t.flow.protection_yes}
+                      redBadge={t.flow.protection_no}
+                      onClick={() => toggleProtectionZone(zoneKey)}
+                    />
+                  ))}
                 </div>
+
+                <div className="flex items-center justify-between border-t border-white/[0.07] pt-5">
+                  <button
+                    type="button"
+                    onClick={() => goPhase("stopword", -1)}
+                    className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    {t.flow.btn_back}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goPhase("limits_marks", 1)}
+                    className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-300 transition cursor-pointer"
+                  >
+                    <span>{t.flow.btn_next}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {phase === "limits_marks" && (
+            <motion.div
+              key="limits_marks"
+              custom={navDir}
+              variants={stepVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={stepTransition}
+              className="space-y-6"
+            >
+              <MascotPrompt
+                mood="happy"
+                buddyMood="cheeky"
+                accent="amber"
+                title={t.flow.step_marks_title}
+                subtitle={t.flow.step_marks_sub}
+              />
+
+              <motion.div {...bodyEnter} className="space-y-6">
+                <div className="grid grid-cols-1 auto-rows-fr gap-3">
+                  {(
+                    [
+                      "soft_hidden",
+                      "soft_visible",
+                      "lasting_hidden",
+                      "lasting_visible",
+                    ] as const
+                  ).map((markKey) => (
+                    <GreenRedTile
+                      key={markKey}
+                      active={state.limits.marks[markKey]}
+                      label={t.limits.marks[markKey]}
+                      greenBadge={t.flow.btn_yes}
+                      redBadge={t.flow.btn_no}
+                      onClick={() => toggleMarkLimit(markKey)}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between border-t border-white/[0.07] pt-5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      goPhase(
+                        relevantProtectionZones.length > 0
+                          ? "limits_protection"
+                          : "stopword",
+                        -1
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    {t.flow.btn_back}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goPhase("limits_media", 1)}
+                    className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-300 transition cursor-pointer"
+                  >
+                    <span>{t.flow.btn_next}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {phase === "limits_media" && (
+            <motion.div
+              key="limits_media"
+              custom={navDir}
+              variants={stepVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={stepTransition}
+              className="space-y-6"
+            >
+              <div className="space-y-2.5">
+                <MascotPrompt
+                  mood="curious"
+                  buddyMood="tease"
+                  accent="amber"
+                  title={t.flow.step_media_title}
+                  subtitle={t.flow.step_media_sub}
+                />
+
+                {/* Reactive safety tip continuing the chat right above the tiles */}
+                <AnimatePresence>
+                  {(state.limits.media.photos || state.limits.media.videos) && (
+                    <motion.div
+                      key="media-own-phone-tip"
+                      initial={{ opacity: 0, x: -48, scale: 0.94 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, x: -32, scale: 0.94 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 300,
+                        damping: 25,
+                      }}
+                      className="flex items-start gap-2.5 sm:gap-3 pr-4"
+                    >
+                      <div className="pt-0.5 shrink-0">
+                        <GreenLightMascot
+                          mood="care"
+                          accent="amber"
+                          animated
+                          className="w-10 h-10 sm:w-11 sm:h-11 drop-shadow-[0_6px_14px_rgba(120,53,15,0.45)]"
+                        />
+                      </div>
+                      <div className="relative flex-1 min-w-0 rounded-2xl rounded-tl-md border border-amber-400/35 bg-amber-500/[0.1] px-4 py-3 text-left text-xs sm:text-sm font-bold text-amber-100 shadow-lg shadow-amber-950/30 backdrop-blur-md">
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-3.5 -left-1.5 h-2.5 w-2.5 rotate-45 border-b border-l border-amber-400/35 bg-[#241a0d]"
+                        />
+                        <p className="relative z-10">
+                          {t.flow.media_own_phone_tip}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => answerCareCard(false)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-rose-400/40 bg-rose-500/15 py-4 px-3 text-sm font-extrabold text-rose-200 hover:bg-rose-500/25 transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                  <span>{careCards[cardIdx].noLabel}</span>
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => answerCareCard(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-400 py-4 px-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-300 transition cursor-pointer"
-                >
-                  <Check className="w-4 h-4 stroke-[3]" />
-                  <span>{careCards[cardIdx].yesLabel}</span>
-                </motion.button>
+              <motion.div {...bodyEnter} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-3">
+                  <GreenRedTile
+                    active={state.limits.media.photos}
+                    icon={<Camera className="w-5 h-5" />}
+                    label={t.limits.media.photos}
+                    greenBadge={t.flow.btn_yes}
+                    redBadge={t.flow.btn_no}
+                    onClick={() => toggleMediaLimit("photos")}
+                  />
+                  <GreenRedTile
+                    active={state.limits.media.videos}
+                    icon={<Video className="w-5 h-5" />}
+                    label={t.limits.media.videos}
+                    greenBadge={t.flow.btn_yes}
+                    redBadge={t.flow.btn_no}
+                    onClick={() => toggleMediaLimit("videos")}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between border-t border-white/[0.07] pt-5">
+                  <button
+                    type="button"
+                    onClick={() => goPhase("limits_marks", -1)}
+                    className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    {t.flow.btn_back}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goPhase("limits_restraints", 1)}
+                    className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-300 transition cursor-pointer"
+                  >
+                    <span>{t.flow.btn_next}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {phase === "limits_restraints" && (
+            <motion.div
+              key="limits_restraints"
+              custom={navDir}
+              variants={stepVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={stepTransition}
+              className="space-y-6"
+            >
+              <div className="space-y-2.5">
+                <MascotPrompt
+                  mood="curious"
+                  buddyMood="cheeky"
+                  accent="amber"
+                  title={t.flow.step_restraints_title}
+                  subtitle={t.flow.step_restraints_sub}
+                />
+
+                {/* Reactive safety tip continuing the chat right above the tiles */}
+                <AnimatePresence>
+                  {(state.limits.restraints.hands_arms ||
+                    state.limits.restraints.legs_feet) && (
+                    <motion.div
+                      key="restraints-safety-tip"
+                      initial={{ opacity: 0, x: -48, scale: 0.94 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, x: -32, scale: 0.94 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 300,
+                        damping: 25,
+                      }}
+                      className="flex items-start gap-2.5 sm:gap-3 pr-4"
+                    >
+                      <div className="pt-0.5 shrink-0">
+                        <GreenLightMascot
+                          mood="care"
+                          accent="amber"
+                          animated
+                          className="w-10 h-10 sm:w-11 sm:h-11 drop-shadow-[0_6px_14px_rgba(120,53,15,0.45)]"
+                        />
+                      </div>
+                      <div className="relative flex-1 min-w-0 rounded-2xl rounded-tl-md border border-amber-400/35 bg-amber-500/[0.1] px-4 py-3 text-left text-xs sm:text-sm font-bold text-amber-100 shadow-lg shadow-amber-950/30 backdrop-blur-md">
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-3.5 -left-1.5 h-2.5 w-2.5 rotate-45 border-b border-l border-amber-400/35 bg-[#241a0d]"
+                        />
+                        <p className="relative z-10">
+                          {t.flow.restraints_safety_tip}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-              <p className="hidden sm:block text-center text-[11px] font-medium text-slate-500">
-                {lang === "es"
-                  ? "Atajo de teclado: ← No · Sí →"
-                  : "Keyboard shortcut: ← No · Yes →"}
-              </p>
+
+              <motion.div {...bodyEnter} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-3">
+                  <GreenRedTile
+                    active={state.limits.restraints.hands_arms}
+                    icon={<ItemIcon id="hands" className="w-5 h-5" />}
+                    label={t.limits.restraints.hands_arms}
+                    greenBadge={t.flow.btn_yes}
+                    redBadge={t.flow.btn_no}
+                    onClick={() => toggleRestraintLimit("hands_arms")}
+                  />
+                  <GreenRedTile
+                    active={state.limits.restraints.legs_feet}
+                    icon={<ItemIcon id="feet" className="w-5 h-5" />}
+                    label={t.limits.restraints.legs_feet}
+                    greenBadge={t.flow.btn_yes}
+                    redBadge={t.flow.btn_no}
+                    onClick={() => toggleRestraintLimit("legs_feet")}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between border-t border-white/[0.07] pt-5">
+                  <button
+                    type="button"
+                    onClick={() => goPhase("limits_media", -1)}
+                    className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    {t.flow.btn_back}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goPhase("care_final", 1)}
+                    className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-300 transition cursor-pointer"
+                  >
+                    <span>{t.flow.btn_next}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {phase === "care_final" && (
+            <motion.div
+              key="care_final"
+              custom={navDir}
+              variants={stepVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={stepTransition}
+              className="space-y-6"
+            >
+              <MascotPrompt
+                mood="care"
+                buddyMood="cheeky"
+                accent="cyan"
+                title={t.flow.step_care_title}
+                subtitle={t.flow.step_care_sub}
+              />
+
+              <motion.div {...bodyEnter} className="space-y-6">
+                <div className="grid grid-cols-1 auto-rows-fr gap-3">
+                  {careCards.map((card) => (
+                    <GreenRedTile
+                      key={card.id}
+                      active={state.care.includes(card.id)}
+                      icon={<ItemIcon id={card.id} className="w-5 h-5" />}
+                      label={card.text}
+                      greenBadge={t.flow.btn_yes}
+                      redBadge={t.flow.btn_no}
+                      onClick={() => toggleCareRule(card.id)}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between border-t border-white/[0.07] pt-5">
+                  <button
+                    type="button"
+                    onClick={() => goPhase("limits_restraints", -1)}
+                    className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    {t.flow.btn_back}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onComplete}
+                    className="btn-sheen inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 px-6 py-3 text-sm font-black text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-105 transition cursor-pointer"
+                  >
+                    <span>{t.flow.btn_finish}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>

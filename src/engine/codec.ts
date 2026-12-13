@@ -1,7 +1,9 @@
 import {
+  createDefaultLimitsState,
   createInitialCardState,
   pickRandomEmoji,
   type CardState,
+  type LimitsState,
   type ZoneSelection,
 } from "./questionnaire";
 import { QUESTIONNAIRE } from "./schema";
@@ -16,6 +18,7 @@ interface CompactPayloadV1 {
   tz: string[]; // their zones
   r?: Record<string, [string[], string[]]>; // receive: zone -> [actors, protectedActors]
   gt?: Record<string, string[]>; // giveTools: toolId -> target zoneIds
+  l?: Partial<LimitsState>; // limits (protection, marks, media)
   c?: string[]; // care rules
 }
 
@@ -94,6 +97,7 @@ export function encodeCardToHash(state: CardState): string {
   const gt = compactGiveTools(state.giveTools);
   if (r) payload.r = r;
   if (gt) payload.gt = gt;
+  payload.l = state.limits;
   if (state.care.length > 0) payload.c = state.care;
 
   return `#v1.${toBase64Url(JSON.stringify(payload))}`;
@@ -107,6 +111,25 @@ export function decodeCardFromHash(hash: string): CardState | null {
     if (!parsed || parsed.v !== 1) return null;
 
     const base = createInitialCardState();
+    const defaultLimits = createDefaultLimitsState();
+    const limits: LimitsState = {
+      protection: {
+        ...defaultLimits.protection,
+        ...(parsed.l?.protection ?? {}),
+      },
+      marks: {
+        ...defaultLimits.marks,
+        ...(parsed.l?.marks ?? {}),
+      },
+      media: {
+        ...defaultLimits.media,
+        ...(parsed.l?.media ?? {}),
+      },
+      restraints: {
+        ...defaultLimits.restraints,
+        ...(parsed.l?.restraints ?? {}),
+      },
+    };
     return {
       ...base,
       version: QUESTIONNAIRE.version,
@@ -122,6 +145,7 @@ export function decodeCardFromHash(hash: string): CardState | null {
       receive: expandSelections(parsed.r),
       giveTools:
         parsed.gt && typeof parsed.gt === "object" ? parsed.gt : {},
+      limits,
       care: Array.isArray(parsed.c) ? parsed.c : [],
     };
   } catch {

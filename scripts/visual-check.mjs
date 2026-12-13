@@ -149,7 +149,9 @@ async function main() {
 
     // Step 6 (Give Tools): Mis manos y dedos
     await page.getByRole("button", { name: /Continuar/i }).click();
-    await page.getByRole("heading", { name: /Dónde quieres usar/i }).waitFor();
+    await page
+      .getByRole("heading", { name: /Con TUS manos, ¿dónde quieres tocar/i })
+      .waitFor();
     await page.getByRole("button", { name: /Cuello/i }).click();
     await page.getByRole("button", { name: /Vagina/i }).click();
     await page.waitForTimeout(250);
@@ -170,23 +172,85 @@ async function main() {
     }
 
     await page.getByRole("heading", { name: /Rojo para todo/i }).waitFor();
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(850);
     await page.screenshot({
       path: path.join(OUT_DIR, "06b-stopword-mobile.png"),
       fullPage: true,
     });
     await page.getByRole("button", { name: /Continuar/i }).click();
 
-    // Click through all Care cards
-    for (let i = 0; i < 10; i++) {
-      const onCardView = await page
-        .getByRole("button", { name: /Compartir imagen/i })
-        .isVisible();
-      if (onCardView) break;
-      const buttons = page.locator("div.grid.grid-cols-2.gap-3 > button");
-      await buttons.nth(1).click();
-      await page.waitForTimeout(220);
+    // Limits: Protection (Verde/Rojo tiles, vagina & anus ON by default)
+    await page.getByRole("heading", { name: /Dónde usamos protección/i }).waitFor();
+    await page.waitForTimeout(850);
+    await page.screenshot({
+      path: path.join(OUT_DIR, "06c-limits-protection-mobile.png"),
+      fullPage: true,
+    });
+    await page.getByRole("button", { name: /Continuar/i }).click();
+
+    // Limits: Marks (Verde/Rojo tiles, soft_hidden ON by default)
+    await page.getByRole("heading", { name: /marcas en la piel/i }).waitFor();
+    await page.waitForTimeout(850);
+    await page.screenshot({
+      path: path.join(OUT_DIR, "06d-limits-marks-mobile.png"),
+      fullPage: true,
+    });
+    await page.getByRole("button", { name: /Continuar/i }).click();
+
+    // Limits: Media (Acepto fotos / Acepto vídeos + reactive own-phone tip!)
+    await page.getByRole("heading", { name: /Fotos o vídeos/i }).waitFor();
+    await page.waitForTimeout(850);
+    const tipLocator = page.getByText(/Si sales tú, mejor con tu móvil/i);
+    if (await tipLocator.isVisible()) {
+      errors.push("Media own-phone tip should be hidden when both photos & videos are OFF");
     }
+    await page.getByRole("button", { name: /Acepto fotos/i }).click();
+    await tipLocator.waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+    await assertNoOverflow(page, "limits-media-tip-mobile");
+    await page.screenshot({
+      path: path.join(OUT_DIR, "06e-limits-media-tip-mobile.png"),
+      fullPage: true,
+    });
+    // Turn it back OFF and confirm tip hides
+    await page.getByRole("button", { name: /Acepto fotos/i }).click();
+    await tipLocator.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: /Continuar/i }).click();
+
+    // Limits: Restraints ("Atar" + reactive flashlight & safety shears tip!)
+    await page.getByRole("heading", { name: /Jugamos a atar/i }).waitFor();
+    await page.waitForTimeout(850);
+    const restraintTip = page.getByText(/linterna y unas tijeras/i);
+    if (await restraintTip.isVisible()) {
+      errors.push("Restraints safety tip should be hidden when both options are OFF");
+    }
+    await page.getByRole("button", { name: /Manos y\/o brazos/i }).click();
+    await restraintTip.waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+    await assertNoOverflow(page, "limits-restraints-tip-mobile");
+    await page.screenshot({
+      path: path.join(OUT_DIR, "06e2-limits-restraints-tip-mobile.png"),
+      fullPage: true,
+    });
+    // Turn OFF to confirm tip hides, then ON again so final card displays the pill & safety tip
+    await page.getByRole("button", { name: /Manos y\/o brazos/i }).click();
+    await restraintTip.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: /Manos y\/o brazos/i }).click();
+    await restraintTip.waitFor({ state: "visible" });
+    await page.getByRole("button", { name: /Continuar/i }).click();
+
+    // Acabando: Final care tiles (Cyan theme)
+    await page.getByRole("heading", { name: /Últimos mimos y cuidados/i }).waitFor();
+    await page.waitForTimeout(850);
+    await page.getByRole("button", { name: /check-ins/i }).click();
+    await page.getByRole("button", { name: /aftercare/i }).click();
+    await page.waitForTimeout(250);
+    await assertNoOverflow(page, "care-final-mobile");
+    await page.screenshot({
+      path: path.join(OUT_DIR, "06f-care-final-mobile.png"),
+      fullPage: true,
+    });
+    await page.getByRole("button", { name: /Ver mi tarjeta/i }).click();
 
     await page.getByRole("button", { name: /Compartir imagen/i }).waitFor();
     await page.waitForTimeout(350);

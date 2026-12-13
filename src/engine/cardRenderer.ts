@@ -2,7 +2,10 @@ import { getLocale, type Lang } from "./i18n";
 import {
   computeActiveSafetyTips,
   getDisplayIdentity,
+  getRelevantProtectionZones,
   type CardState,
+  type MarkLimitKey,
+  type RestraintLimitKey,
 } from "./questionnaire";
 
 interface PillRowLayout {
@@ -117,9 +120,54 @@ export async function renderCardToPngBlob(
       pills: targets.map((z) => t.zones[z] ?? z),
     }));
 
-  const carePills = state.care
-    .map((id) => t.care_rules[id]?.text ?? null)
-    .filter((x): x is string => Boolean(x));
+  const protectedLimitZones = getRelevantProtectionZones(state).filter(
+    (z) => state.limits.protection[z]
+  );
+  const activeMarks = (
+    [
+      "soft_hidden",
+      "soft_visible",
+      "lasting_hidden",
+      "lasting_visible",
+    ] as MarkLimitKey[]
+  ).filter((k) => state.limits.marks[k]);
+  const activeRestraints = (
+    ["hands_arms", "legs_feet"] as RestraintLimitKey[]
+  ).filter((k) => state.limits.restraints[k]);
+
+  const limitPills: string[] = [];
+  if (protectedLimitZones.length > 0) {
+    limitPills.push(
+      `🛡️ ${t.limits.card_protection_prefix}: ${protectedLimitZones
+        .map((z) => t.zones[z] ?? z)
+        .join(", ")}`
+    );
+  }
+  if (activeMarks.length > 0) {
+    for (const k of activeMarks) limitPills.push(t.limits.marks[k]);
+  } else {
+    limitPills.push(t.limits.card_no_marks);
+  }
+  if (!state.limits.media.photos && !state.limits.media.videos) {
+    limitPills.push(t.limits.card_no_media);
+  } else {
+    if (state.limits.media.photos) limitPills.push(t.limits.media.photos);
+    if (state.limits.media.videos) limitPills.push(t.limits.media.videos);
+  }
+  if (activeRestraints.length > 0) {
+    limitPills.push(
+      `🪢 ${t.limits.card_restraints_prefix}: ${activeRestraints
+        .map((k) => t.limits.restraints[k])
+        .join(", ")}`
+    );
+  }
+
+  const carePills = [
+    ...limitPills,
+    ...state.care
+      .map((id) => t.care_rules[id]?.text ?? null)
+      .filter((x): x is string => Boolean(x)),
+  ];
 
   const tipLines = computeActiveSafetyTips(state)
     .map((id) => t.safety_tips[id])

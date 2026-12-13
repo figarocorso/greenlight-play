@@ -98,8 +98,20 @@
 }
 
 @keyframes sheenSweep {
-  0% { transform: translateX(-140%) skewX(-22deg); }
-  55%, 100% { transform: translateX(260%) skewX(-22deg); }
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 1;
+  }
+  50%, 100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
 }
 
 @keyframes pulseRing {
@@ -134,13 +146,15 @@
   left: 0;
   width: 45%;
   height: 100%;
+  opacity: 0;
+  transform: translate3d(-140%, 0, 0) skewX(-22deg);
   background: linear-gradient(
     90deg,
     transparent,
     rgba(255, 255, 255, 0.42),
     transparent
   );
-  animation: sheenSweep 4.2s ease-in-out infinite;
+  animation: sheenSweep 4.8s ease-in-out 2.8s infinite;
   pointer-events: none;
 }
 

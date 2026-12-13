@@ -32,6 +32,7 @@ export interface LocaleData {
   zones: Record<string, string>;
   special_actors: Record<string, string>;
   give_tools: Record<string, string>;
+  give_tool_prompts: Record<string, string>;
   flow: {
     step_0_kicker: string;
     step_0_title: string;
@@ -65,14 +66,41 @@ export interface LocaleData {
     stopword_mandatory_badge: string;
     stopword_custom_label: string;
     stopword_custom_placeholder: string;
+    step_protection_title: string;
+    step_protection_sub: string;
+    protection_yes: string;
+    protection_no: string;
+    step_marks_title: string;
+    step_marks_sub: string;
+    step_media_title: string;
+    step_media_sub: string;
+    media_own_phone_tip: string;
+    step_restraints_title: string;
+    step_restraints_sub: string;
+    restraints_safety_tip: string;
+    step_care_title: string;
+    step_care_sub: string;
     step_care_kicker: string;
     btn_next: string;
+    btn_finish: string;
     btn_back: string;
     btn_undo: string;
     btn_skip_zone: string;
     btn_yes: string;
     btn_no: string;
     empty_zones_hint: string;
+  };
+  limits: {
+    marks: Record<
+      "soft_hidden" | "soft_visible" | "lasting_hidden" | "lasting_visible",
+      string
+    >;
+    media: Record<"photos" | "videos", string>;
+    restraints: Record<"hands_arms" | "legs_feet", string>;
+    card_protection_prefix: string;
+    card_restraints_prefix: string;
+    card_no_marks: string;
+    card_no_media: string;
   };
   care_rules: Record<string, { text: string; yes: string; no: string }>;
   safety_tips: Record<string, string>;

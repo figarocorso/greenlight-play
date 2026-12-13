@@ -180,8 +180,6 @@ give_tools:
       anus: tip_anal_lube
 
 care_rules:
-  - id: care_no_marks
-  - id: care_privacy_cameras
   - id: care_checkins
   - id: care_lube
   - id: care_avoid_fluids

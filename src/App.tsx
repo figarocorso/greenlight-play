@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
+  ChevronDown,
   Heart,
   HelpCircle,
   Menu,
@@ -27,6 +28,66 @@ import { detectInitialLang, getLocale, type Lang } from "./engine/i18n";
 import { createInitialCardState, type CardState } from "./engine/questionnaire";
 
 type Route = "play" | "card" | "education" | "how_to" | "debrief";
+
+/** Subtle bottom gradient fade + gentle floating chevron when more content exists below the fold */
+function ScrollHint() {
+  const [hasMore, setHasMore] = useState(false);
+
+  useEffect(() => {
+    const check = () => {
+      const remaining =
+        document.documentElement.scrollHeight -
+        (window.scrollY + window.innerHeight);
+      setHasMore(remaining > 32);
+    };
+
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check, { passive: true });
+
+    const observer = new ResizeObserver(check);
+    observer.observe(document.body);
+
+    const timer = window.setInterval(check, 450);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {hasMore && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex h-20 items-end justify-center bg-gradient-to-t from-[#06070d] via-[#06070d]/80 to-transparent pb-3"
+        >
+          <motion.button
+            type="button"
+            tabIndex={-1}
+            onClick={() =>
+              window.scrollBy({
+                top: Math.round(window.innerHeight * 0.55),
+                behavior: "smooth",
+              })
+            }
+            animate={{ y: [0, 3.5, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            className="pointer-events-auto inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#0c0e18]/85 text-emerald-300 shadow-lg shadow-black/60 backdrop-blur-md hover:border-emerald-400/40 hover:text-emerald-200 transition cursor-pointer"
+          >
+            <ChevronDown className="w-4 h-4" />
+          </motion.button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
 export function App() {
   const [lang, setLang] = useState<Lang>(detectInitialLang);
@@ -95,7 +156,7 @@ export function App() {
             onClick={() => startFreshFlow("intro")}
             className="group flex items-center gap-2.5 font-black text-base tracking-tight text-white cursor-pointer"
           >
-            <BrandIcon className="w-8 h-8 rounded-xl shadow-md shadow-emerald-500/25 transition-transform duration-200 group-hover:scale-105" />
+            <BrandIcon className="w-8 h-8 drop-shadow-[0_4px_10px_rgba(16,185,129,0.28)] transition-transform duration-200 group-hover:scale-105" />
             <span className="tracking-tight">{t.app.name}</span>
           </button>
 
@@ -253,7 +314,7 @@ export function App() {
         )}
       </AnimatePresence>
 
-      <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-6 sm:py-10 flex flex-col justify-center">
+      <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-5 sm:py-10 flex flex-col justify-center">
         {route === "play" && (
           <QuestionnaireFlow
             key={flowKey}
@@ -278,6 +339,8 @@ export function App() {
         )}
         {route === "debrief" && <DebriefView lang={lang} />}
       </main>
+
+      <ScrollHint />
 
       {showDonate && (
         <DonateModal lang={lang} onClose={() => setShowDonate(false)} />

@@ -5,8 +5,10 @@ import {
   buildGiveToolScreens,
   buildReceiveScreens,
   computeActiveSafetyTips,
+  createDefaultLimitsState,
   createInitialCardState,
   getDisplayIdentity,
+  getRelevantProtectionZones,
 } from "./questionnaire";
 import { QUESTIONNAIRE } from "./schema";
 
@@ -32,6 +34,10 @@ describe("YAML schema & EN/ES i18n completeness", () => {
           t.give_tools[g.id],
           `Missing ${lang} give tool: ${g.id}`
         ).toBeTruthy();
+        expect(
+          t.give_tool_prompts[g.id],
+          `Missing ${lang} give tool prompt: ${g.id}`
+        ).toBeTruthy();
       }
       for (const c of QUESTIONNAIRE.care_rules) {
         expect(t.care_rules[c.id]?.text).toBeTruthy();
@@ -41,7 +47,30 @@ describe("YAML schema & EN/ES i18n completeness", () => {
       for (const tip of QUESTIONNAIRE.safety_tips) {
         expect(t.safety_tips[tip], `Missing ${lang} tip: ${tip}`).toBeTruthy();
       }
+      expect(t.limits.marks.soft_hidden).toBeTruthy();
+      expect(t.limits.marks.soft_visible).toBeTruthy();
+      expect(t.limits.marks.lasting_hidden).toBeTruthy();
+      expect(t.limits.marks.lasting_visible).toBeTruthy();
+      expect(t.limits.media.photos).toBeTruthy();
+      expect(t.limits.media.videos).toBeTruthy();
+      expect(t.limits.restraints.hands_arms).toBeTruthy();
+      expect(t.limits.restraints.legs_feet).toBeTruthy();
+      expect(t.flow.media_own_phone_tip).toBeTruthy();
+      expect(t.flow.restraints_safety_tip).toBeTruthy();
     }
+  });
+
+  it("orders genital zones inclusively as clitoris -> vagina -> penis -> testicles", () => {
+    const ids = QUESTIONNAIRE.zones.map((z) => z.id);
+    const clitIdx = ids.indexOf("clitoris");
+    const vagIdx = ids.indexOf("vagina");
+    const penIdx = ids.indexOf("penis");
+    const testIdx = ids.indexOf("testicles");
+
+    expect(clitIdx).toBeGreaterThan(-1);
+    expect(vagIdx).toBe(clitIdx + 1);
+    expect(penIdx).toBe(vagIdx + 1);
+    expect(testIdx).toBe(penIdx + 1);
   });
 });
 
@@ -128,6 +157,55 @@ describe("Dynamic questionnaire, default protection & give tools", () => {
     state.nickname = "Alex";
     expect(getDisplayIdentity(state)).toBe("Alex");
   });
+
+  it("initializes limits with safe defaults and filters relevant protection zones", () => {
+    const defaults = createDefaultLimitsState();
+    expect(defaults.protection).toEqual({
+      vagina: true,
+      anus: true,
+      mouth: false,
+    });
+    expect(defaults.marks).toEqual({
+      soft_hidden: true,
+      soft_visible: false,
+      lasting_hidden: false,
+      lasting_visible: false,
+    });
+    expect(defaults.media).toEqual({
+      photos: false,
+      videos: false,
+    });
+    expect(defaults.restraints).toEqual({
+      hands_arms: false,
+      legs_feet: false,
+    });
+
+    const restraintState = createInitialCardState();
+    expect(computeActiveSafetyTips(restraintState)).not.toContain("tip_ropes_safety");
+    restraintState.limits.restraints.hands_arms = true;
+    expect(computeActiveSafetyTips(restraintState)).toContain("tip_ropes_safety");
+
+    const state = createInitialCardState();
+    state.myZones = ["hands", "neck"];
+    state.theirZones = ["mouth", "anus"];
+    expect(getRelevantProtectionZones(state)).toEqual(["anus", "mouth"]);
+
+    state.myZones = ["hands"];
+    state.theirZones = ["feet"];
+    expect(getRelevantProtectionZones(state)).toEqual([]);
+  });
+
+  it("supports testicles in receive screens and give tool targets", () => {
+    const receive = buildReceiveScreens(["testicles"], ["hands", "mouth", "feet"]);
+    const actors = receive[0].actors.map((a) => a.actorId);
+    expect(actors).toEqual(
+      expect.arrayContaining(["hands", "mouth", "feet", "saliva", "spanking"])
+    );
+
+    const give = buildGiveToolScreens(["hands"], ["testicles"]);
+    const handsTargets = give.find((s) => s.toolId === "hands")?.targets ?? [];
+    expect(handsTargets).toContain("testicles");
+  });
 });
 
 describe("#v1 URL fragment codec", () => {
@@ -149,7 +227,18 @@ describe("#v1 URL fragment codec", () => {
       hands: ["vagina", "mouth"],
       climax_fluids: ["neck"],
     };
-    original.care = ["care_no_marks", "care_privacy_cameras"];
+    original.limits = {
+      protection: { vagina: true, anus: false, mouth: true },
+      marks: {
+        soft_hidden: true,
+        soft_visible: true,
+        lasting_hidden: false,
+        lasting_visible: false,
+      },
+      media: { photos: true, videos: false },
+      restraints: { hands_arms: true, legs_feet: false },
+    };
+    original.care = ["care_checkins", "care_aftercare"];
 
     const hash = encodeCardToHash(original);
     expect(hash.startsWith("#v1.")).toBe(true);
@@ -161,7 +250,19 @@ describe("#v1 URL fragment codec", () => {
     expect(decoded?.toys).toEqual(original.toys);
     expect(decoded?.receive).toEqual(original.receive);
     expect(decoded?.giveTools).toEqual(original.giveTools);
+    expect(decoded?.limits).toEqual(original.limits);
     expect(decoded?.care).toEqual(original.care);
+  });
+
+  it("decodes legacy #v1 payloads without limits by applying safe defaults", () => {
+    const legacy = { v: 1, mz: ["mouth"], tz: ["mouth"] };
+    const base64url = btoa(JSON.stringify(legacy))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+    const decoded = decodeCardFromHash(`#v1.${base64url}`);
+    expect(decoded).not.toBeNull();
+    expect(decoded?.limits).toEqual(createDefaultLimitsState());
   });
 
   it("returns null on invalid hash", () => {

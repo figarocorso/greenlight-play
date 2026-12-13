@@ -9,7 +9,14 @@ export type MascotMood =
   | "care"
   | "celebrate";
 
-export type MascotAccent = "emerald" | "violet" | "rose";
+export type MascotAccent =
+  | "indigo"
+  | "teal"
+  | "emerald"
+  | "violet"
+  | "rose"
+  | "amber"
+  | "cyan";
 
 const PALETTES: Record<
   MascotAccent,
@@ -25,6 +32,28 @@ const PALETTES: Record<
     ray: string;
   }
 > = {
+  indigo: {
+    bgStart: "#131630",
+    bgEnd: "#17113b",
+    border: "#818cf8",
+    glowInner: "#e0e7ff",
+    glowMid: "#6366f1",
+    glowOuter: "#4338ca",
+    orbFill: "#6366f1",
+    eyeFill: "#eef2ff",
+    ray: "#a5b4fc",
+  },
+  teal: {
+    bgStart: "#0c1f24",
+    bgEnd: "#052d2b",
+    border: "#2dd4bf",
+    glowInner: "#ccfbf1",
+    glowMid: "#14b8a6",
+    glowOuter: "#0f766e",
+    orbFill: "#14b8a6",
+    eyeFill: "#f0fdfa",
+    ray: "#5eead4",
+  },
   emerald: {
     bgStart: "#101a28",
     bgEnd: "#042b20",
@@ -58,6 +87,28 @@ const PALETTES: Record<
     eyeFill: "#fff1f2",
     ray: "#fda4af",
   },
+  amber: {
+    bgStart: "#241a0d",
+    bgEnd: "#362008",
+    border: "#fbbf24",
+    glowInner: "#fef3c7",
+    glowMid: "#f59e0b",
+    glowOuter: "#b45309",
+    orbFill: "#f59e0b",
+    eyeFill: "#fffbeb",
+    ray: "#fcd34d",
+  },
+  cyan: {
+    bgStart: "#0d1f29",
+    bgEnd: "#072d3d",
+    border: "#38bdf8",
+    glowInner: "#e0f2fe",
+    glowMid: "#06b6d4",
+    glowOuter: "#0284c7",
+    orbFill: "#06b6d4",
+    eyeFill: "#f0f9ff",
+    ray: "#67e8f9",
+  },
 };
 
 export function GreenLightMascot({
@@ -80,7 +131,7 @@ export function GreenLightMascot({
       viewBox="0 0 64 64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`overflow-visible ${className}`}
       aria-hidden="true"
     >
       <defs>
@@ -119,16 +170,16 @@ export function GreenLightMascot({
         </linearGradient>
       </defs>
 
-      {/* Outer dark-glass squircle */}
-      <rect width="64" height="64" rx="18" fill={`url(#bg-${uid})`} />
+      {/* Outer dark-glass squircle (safely inset so strokes never clip) */}
+      <rect x="3" y="3" width="58" height="58" rx="17" fill={`url(#bg-${uid})`} />
       <rect
-        x="1.5"
-        y="1.5"
-        width="61"
-        height="61"
-        rx="16.5"
+        x="3"
+        y="3"
+        width="58"
+        height="58"
+        rx="17"
         stroke={p.border}
-        strokeOpacity="0.55"
+        strokeOpacity="0.6"
         strokeWidth="2"
       />
 
@@ -296,7 +347,7 @@ export function PlayBuddyMascot({
       viewBox="0 0 64 64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`overflow-visible ${className}`}
       aria-hidden="true"
     >
       <defs>
@@ -347,16 +398,16 @@ export function PlayBuddyMascot({
         </linearGradient>
       </defs>
 
-      {/* Outer dark-glass squircle with warm gradient rim */}
-      <rect width="64" height="64" rx="18" fill={`url(#buddy-bg-${uid})`} />
+      {/* Outer dark-glass squircle with warm gradient rim (safely inset) */}
+      <rect x="3" y="3" width="58" height="58" rx="17" fill={`url(#buddy-bg-${uid})`} />
       <rect
-        x="1.5"
-        y="1.5"
-        width="61"
-        height="61"
-        rx="16.5"
+        x="3"
+        y="3"
+        width="58"
+        height="58"
+        rx="17"
         stroke={`url(#buddy-border-${uid})`}
-        strokeOpacity="0.65"
+        strokeOpacity="0.7"
         strokeWidth="2"
       />
 
@@ -500,20 +551,30 @@ export function MascotPrompt({
   title: ReactNode;
   subtitle?: ReactNode;
 }) {
-  const effectiveAccent: MascotAccent = mood === "shield" ? "rose" : accent;
+  const effectiveAccent: MascotAccent =
+    mood === "shield" && accent === "emerald" ? "rose" : accent;
 
   const primaryBubbleStyles: Record<MascotAccent, string> = {
+    indigo:
+      "border-indigo-400/35 bg-indigo-500/[0.1] shadow-indigo-950/30",
+    teal: "border-teal-400/35 bg-teal-500/[0.1] shadow-teal-950/30",
     emerald:
       "border-emerald-400/30 bg-emerald-500/[0.09] shadow-emerald-950/30",
     violet:
       "border-violet-400/30 bg-violet-500/[0.1] shadow-violet-950/30",
     rose: "border-rose-400/35 bg-rose-500/[0.11] shadow-rose-950/30",
+    amber: "border-amber-400/35 bg-amber-500/[0.1] shadow-amber-950/30",
+    cyan: "border-cyan-400/35 bg-cyan-500/[0.1] shadow-cyan-950/30",
   };
 
   const tailStyles: Record<MascotAccent, string> = {
+    indigo: "border-indigo-400/35 bg-[#141732]",
+    teal: "border-teal-400/35 bg-[#0b2324]",
     emerald: "border-emerald-400/30 bg-[#0e2122]",
     violet: "border-violet-400/30 bg-[#19132b]",
     rose: "border-rose-400/35 bg-[#26111c]",
+    amber: "border-amber-400/35 bg-[#241a0d]",
+    cyan: "border-cyan-400/35 bg-[#0c2029]",
   };
 
   return (
@@ -535,7 +596,7 @@ export function MascotPrompt({
             mood={mood}
             accent={effectiveAccent}
             animated
-            className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl shadow-lg shadow-black/40"
+            className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
           />
         </div>
 
@@ -585,7 +646,7 @@ export function MascotPrompt({
             <PlayBuddyMascot
               mood={buddyMood}
               animated
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl shadow-lg shadow-fuchsia-950/40"
+              className="w-10 h-10 sm:w-11 sm:h-11 drop-shadow-[0_6px_14px_rgba(88,28,135,0.45)]"
             />
           </div>
         </motion.div>
