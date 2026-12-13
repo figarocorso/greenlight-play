@@ -90,7 +90,7 @@ async function main() {
 
     // 1. Intro Screen (wait for choreographed 4-message entrance + CTA)
     await page.goto(url, { waitUntil: "networkidle" });
-    await page.getByRole("heading", { name: /Tu luz verde/i }).waitFor();
+    await page.getByRole("heading", { name: /Consentimiento sexual/i }).waitFor();
     await page.waitForTimeout(2700);
     await assertNoOverflow(page, "intro-mobile");
     await page.screenshot({
